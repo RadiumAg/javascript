@@ -1,7 +1,5 @@
 import * as dotenv from 'dotenv';
-import { embeddingsModel, readFile } from './util';
-import { Document } from 'langchain/document';
-import { OpenAIEmbeddings } from '@langchain/openai';
+import { chatModel, embeddingsModel, readFile } from './util';
 import { MemoryVectorStore } from '@langchain/classic/vectorstores/memory';
 import { RecursiveCharacterTextSplitter } from 'langchain/text_splitter';
 import { ChatPromptTemplate } from '@langchain/core/prompts';
@@ -19,7 +17,7 @@ async function setup() {
   const content = readFile('../data/C1/markdown/easy-rl-chapter1.md');
   // 尝试使用一些列预设的分隔符["\n\n" (段落), "\n" (行), " " (空格), "" (字符)]来递归分割文本
   const textSplitter = new RecursiveCharacterTextSplitter({
-    chunkSize: 10,
+    chunkSize: 500, // 不用切太细
     chunkOverlap: 1,
   });
 
@@ -30,7 +28,7 @@ async function setup() {
     const vectorstore = new MemoryVectorStore(embeddingsModel);
     await vectorstore.addDocuments(texts);
     // 3. 查询
-    const retrievedDocs = await vectorstore.similaritySearch(question);
+    const retrievedDocs = await vectorstore.similaritySearch(question, 3);
     //使用 "\n\n" (双换行符) 而不是 "\n" (单换行符) 来连接不同的检索文档块，
     // 主要是为了在传递给大型语言模型（LLM）时，能够更清晰地在语义上区分这些独立的文本片段。
     // 双换行符通常代表段落的结束和新段落的开始
@@ -50,11 +48,12 @@ async function setup() {
     );
 
     const result = await prompt.invoke({
-      question: prompt,
+      question,
       context: docContent,
     });
 
-    console.log('result', result.toChatMessages());
+    const response = await chatModel.invoke(result);
+    console.log(response.content);
   } catch (e) {
     console.error(e);
   }
