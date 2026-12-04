@@ -28,7 +28,7 @@ async function setup() {
     const texts = await textSplitter.createDocuments([content]);
     // 2. 创建向量并且构建索引
     const vectorstore = new MemoryVectorStore(embeddingsModel);
-    vectorstore.addDocuments(texts);
+    await vectorstore.addDocuments(texts);
     // 3. 查询
     const retrievedDocs = await vectorstore.similaritySearch(question);
     //使用 "\n\n" (双换行符) 而不是 "\n" (单换行符) 来连接不同的检索文档块，
@@ -36,7 +36,7 @@ async function setup() {
     // 双换行符通常代表段落的结束和新段落的开始
     // ，这种格式有助于LLM将每个块视为一个独立的上下文来源，
     // 从而更好地理解和利用这些信息来生成回答
-    const docContent = retrievedDocs.join('\n\n');
+    const docContent = retrievedDocs.map((doc) => doc.pageContent).join('\n\n');
     // 4. 生成集成
     const prompt = ChatPromptTemplate.fromTemplate(
       `请根据下面提供的上下文信息来回答问题。
@@ -53,6 +53,8 @@ async function setup() {
       question: prompt,
       context: docContent,
     });
+
+    console.log('result', result.toChatMessages());
   } catch (e) {
     console.error(e);
   }

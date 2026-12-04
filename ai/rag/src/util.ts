@@ -1,10 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { ChatOpenAI, OpenAIEmbeddings } from '@langchain/openai';
-const chatModelBaseUrl =
-  'https://llm-7wjpczzepcqw0sdo.cn-beijing.maas.aliyuncs.com/compatible-mode/v1';
-const embeddingBaseUrl =
-  'https://llm-7wjpczzepcqw0sdo.cn-beijing.maas.aliyuncs.com/api/v1';
+const chatModelBaseUrl = 'https://maas.qianwenaiapi.com/compatible-mode/v1';
+const embeddingBaseUrl = 'https://maas.qianwenaiapi.com/compatible-mode/v1';
 function readFile(filePath: string) {
   // 读取文件，指定编码为 utf8
   const fileAbPath = path.join(import.meta.dirname, filePath);
@@ -14,7 +12,7 @@ function readFile(filePath: string) {
 }
 
 const chatModel = new ChatOpenAI({
-  model: 'qwen3.8-flas',
+  model: 'qwen3.8-flash',
   apiKey: process.env.DASHSCOPE_API_KEY,
   configuration: {
     baseURL: chatModelBaseUrl,
@@ -22,13 +20,12 @@ const chatModel = new ChatOpenAI({
 });
 
 const embeddingsModel = new OpenAIEmbeddings({
-  // 模型名以阿里云文档为准
-  model: 'tongyi-embedding-vision-flash-2026-03-06',
+  model: 'text-embedding-v3',
+  // DashScope text-embedding-v3 单次请求最多 10 条，langchain 默认 512 会被拒
+  batchSize: 10,
   configuration: {
     baseURL: embeddingBaseUrl,
-    defaultHeaders: {
-      Authorization: `Bearer ${process.env.DASHSCOPE_API_KEY}`,
-    },
+    apiKey: process.env.DASHSCOPE_API_KEY,
   },
 });
 
