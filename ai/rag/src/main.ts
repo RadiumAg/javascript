@@ -10,6 +10,10 @@ dotenv.config();
 const question = '文中举了哪些例子';
 const context = ``;
 
+/**
+ *
+ * @description 基于 LangChain 框架的 RAG 实现
+ */
 async function setup() {
   // 1. 读取文档
   const content = readFile('../data/C1/markdown/easy-rl-chapter1.md');
