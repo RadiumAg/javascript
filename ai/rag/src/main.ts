@@ -18,7 +18,27 @@ async function setup() {
   // 1. 读取文档
   const content = readFile('../data/C1/markdown/easy-rl-chapter1.md');
   // 尝试使用一些列预设的分隔符["\n\n" (段落), "\n" (行), " " (空格), "" (字符)]来递归分割文本
+
+  // [
+  //   "\n\n", "\n", " ",
+  //   ".", ",", "\u200b",      // 零宽空格(泰文、日文)
+  //   "\uff0c", "\u3001",      // 全角逗号、表意逗号
+  //    "\uff0e", "\u3002",     // 全角句号、表意句号
+  //   ""]
   const textSplitter = new RecursiveCharacterTextSplitter({
+    separators: [
+      '\n\n',
+      '\n',
+      ' ',
+      '.',
+      ',',
+      '\u200b',
+      '\uff0c',
+      '\u3001',
+      '\uff0e',
+      '\u3002',
+      '',
+    ],
     chunkSize: 500, // 不用切太细
     chunkOverlap: 1,
   });
@@ -79,5 +99,3 @@ async function setup2() {
 
   console.log('docs', docs);
 }
-
-setup2();
