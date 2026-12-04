@@ -40,14 +40,16 @@ async function setup() {
     // 从而更好地理解和利用这些信息来生成回答
     const docContent = retrievedDocs.join('\n\n');
     // 5. 生成集成
-    const prompt =
-      ChatPromptTemplate.fromTemplate(`请根据下面提供的上下文信息来回答问题。
+    const prompt = ChatPromptTemplate.fromTemplate(
+      `请根据下面提供的上下文信息来回答问题。
         请确保你的回答完全基于这些上下文。
         如果上下文中没有足够的信息来回答问题，请直接告知：“抱歉，我无法根据提供的上下文找到相关信息来回答此问题。”
         上下文:
         {context}
         问题: {question}
-        回答:"""`);
+        回答:"""`,
+      {},
+    );
 
     const result = await prompt.invoke({
       question: prompt,
