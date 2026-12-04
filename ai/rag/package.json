@@ -16,6 +16,7 @@
     "@langchain/textsplitters": "^0.1.0",
     "@qdrant/js-client-rest": "^1.14.1",
     "@types/dotenv": "^8.2.3",
+    "@zilliz/milvus2-sdk-node": "^3.0.11",
     "cheerio": "^1.1.0",
     "dotenv": "^16.5.0",
     "langchain": "^0.3.29",
