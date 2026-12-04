@@ -235,6 +235,16 @@ async function setup3() {
   }));
 
   await milvusClient.insert({ data: rows, collection_name: COLLECTION_NAME });
+
+  const searchQuery = '悬崖上的巨龙';
+  const searchFilter =
+    'category in ["western_dragon", "chinese_dragon", "movie_character"]';
+  const topk = 5;
+
+  // 生成查询向量
+  const queryEmbeddings = createSparseVectorizer([searchQuery]);
+  const queryDenseVec = await embeddingsModel.embedDocuments(docs);
+  const querySparseVec = queryEmbeddings.vectors;
 }
 
 setup3();
