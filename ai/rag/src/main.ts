@@ -1,5 +1,10 @@
 import * as dotenv from 'dotenv';
-import { chatModel, embeddingsModel, readFile } from './util';
+import {
+  chatModel,
+  createSparseVectorizer,
+  embeddingsModel,
+  readFile,
+} from './util';
 import { milvusAddress, milvusClient } from './milvus';
 import { MemoryVectorStore } from '@langchain/classic/vectorstores/memory';
 import { RecursiveCharacterTextSplitter } from 'langchain/text_splitter';
@@ -7,7 +12,7 @@ import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { UnstructuredLoader } from '@langchain/community/document_loaders/fs/unstructured';
 import { Milvus } from '@langchain/community/vectorstores/milvus';
 import path from 'path';
-import { DataType, formatFieldSchema } from '@zilliz/milvus2-sdk-node';
+import { DataType } from '@zilliz/milvus2-sdk-node';
 
 dotenv.config();
 
@@ -110,7 +115,7 @@ async function setup2() {
  */
 async function setup3() {
   const COLLECTION_NAME = 'dragon_hybrid_demo';
-  const DATA_PATH = '../../data/C4/metadata/dragon.json';
+  const DATA_PATH = '../data/C4/metadata/dragon.json';
   const BATCH_SIZE = 50;
   const content = readFile(DATA_PATH);
   // 1. 创建document
@@ -133,66 +138,101 @@ async function setup3() {
   });
   const texts = await textSplitter.createDocuments([content]);
 
-  const store = await Milvus.fromDocuments(texts, embeddingsModel, {
-    collectionName: 'easy_rl',
-    clientConfig: { address: milvusAddress }, // ← v3 的 ClientConfig
-    indexCreateOptions: { index_type: 'FLAT', metric_type: 'COSINE' },
-  });
-
   const { value: exists } = await milvusClient.hasCollection({
     collection_name: COLLECTION_NAME,
   });
 
-  if (!exists) {
+  if (exists) {
     console.log(`正在删除已存在的Collection ${COLLECTION_NAME}`);
     await milvusClient.dropCollection({ collection_name: COLLECTION_NAME });
-  } else {
-    console.log(`正在创建Collection ${COLLECTION_NAME}`);
-    // 1. 定义Collectioon
-    const collection = await milvusClient.createCollection({
-      collection_name: COLLECTION_NAME,
-      fields: [
-        {
-          name: 'pc',
-          data_type: DataType.VarChar,
-          is_primary_key: true,
-          autoID: true,
-          max_length: 100,
-        },
-        {
-          name: 'img_id',
-          data_type: DataType.VarChar,
-          max_length: 100,
-        },
-        { name: 'path', data_type: DataType.VarChar, max_length: 256 },
-        { name: 'title', data_type: DataType.VarChar, max_length: 256 },
-        { name: 'description', data_type: DataType.VarChar, max_length: 4096 },
-        { name: 'category', data_type: DataType.VarChar, max_length: 64 },
-        { name: 'location', data_type: DataType.VarChar, max_length: 128 },
-        { name: 'environment', data_type: DataType.VarChar, max_length: 64 },
-        { name: 'sparse_vector', data_type: DataType.SparseFloatVector }, // 不写 dim
-        {
-          name: 'dense_vector',
-          data_type: DataType.FloatVector,
-          type_params: { dim: 1024 },
-        },
-      ],
-    });
-    console.log('Collection创建成功');
-    // 2. 创建索引
-    console.log('正在为新集合创建索引');
-    const index = milvusClient.createIndex({
-      collection_name: COLLECTION_NAME,
-      field_name: 'dense_vector',
-      index_name: 'dense_idx',
-      index_type: 'HNSW',
-      metric_type: 'COSINE',
-      params: { M: 16, efConstruction: 200 },
-    });
-    console.log('密集向量索引创建成功。');
-    await milvusClient.loadCollection({ collection_name: COLLECTION_NAME });
-    console.log(`Collection '${COLLECTION_NAME}' 已加载到内存。`);
-
-    // BGE-M3双向量生成
   }
+
+  console.log(`正在创建Collection ${COLLECTION_NAME}`);
+  // 1. 定义 Collection
+  await milvusClient.createCollection({
+    collection_name: COLLECTION_NAME,
+    fields: [
+      {
+        name: 'pk',
+        data_type: DataType.VarChar,
+        is_primary_key: true,
+        autoID: true,
+        max_length: 100,
+      },
+      { name: 'img_id', data_type: DataType.VarChar, max_length: 100 },
+      { name: 'path', data_type: DataType.VarChar, max_length: 256 },
+      { name: 'title', data_type: DataType.VarChar, max_length: 256 },
+      { name: 'description', data_type: DataType.VarChar, max_length: 4096 },
+      { name: 'category', data_type: DataType.VarChar, max_length: 64 },
+      { name: 'location', data_type: DataType.VarChar, max_length: 128 },
+      { name: 'environment', data_type: DataType.VarChar, max_length: 64 },
+      // 两列都由我们自己写入，所以都不是 function output
+      { name: 'sparse_vector', data_type: DataType.SparseFloatVector },
+      {
+        name: 'dense_vector',
+        data_type: DataType.FloatVector,
+        type_params: { dim: 1024 },
+      },
+    ],
+  });
+  console.log('Collection创建成功');
+
+  // 2. 两个向量列都要建索引；自己写入的稀疏向量用 IP（BM25 metric 只给 function 派生列）
+  await milvusClient.createIndex({
+    collection_name: COLLECTION_NAME,
+    field_name: 'dense_vector',
+    index_name: 'dense_idx',
+    index_type: 'HNSW',
+    metric_type: 'COSINE',
+    params: { M: 16, efConstruction: 200 },
+  });
+  console.log('密集向量索引创建成功。');
+
+  await milvusClient.createIndex({
+    collection_name: COLLECTION_NAME,
+    field_name: 'sparse_vector',
+    index_name: 'sparse_idx',
+    index_type: 'SPARSE_INVERTED_INDEX',
+    metric_type: 'IP',
+  });
+  console.log('稀疏向量索引创建成功。');
+
+  await milvusClient.loadCollection({ collection_name: COLLECTION_NAME });
+  console.log(`Collection '${COLLECTION_NAME}' 已加载到内存。`);
+
+  // 3. 拼出要向量化的文本（教程里的 docs）
+  const dataset = JSON.parse(readFile(DATA_PATH)) as Record<string, any>[];
+  const docs = dataset.map((item) => {
+    const getFileValue = (file: string) => (item[file] as string) || '';
+    return [
+      getFileValue('title'),
+      getFileValue('description'),
+      getFileValue('location'),
+      getFileValue('environment'),
+    ].join(' ');
+  });
+
+  // 4. 获取两种向量
+  console.log('--> 正在生成向量嵌入...');
+  // 密集向量：语义编码，text-embedding-v3 输出 1024 维
+  const dense_vectors = await embeddingsModel.embedDocuments(docs);
+  // 稀疏向量：词频统计（TS 侧没有 BGEM3EmbeddingFunction，用 TF-IDF 近似）
+  const sparse = createSparseVectorizer(docs);
+  const sparse_vectors = sparse.vectors;
+  console.log('--> 向量生成完成。');
+  console.log(
+    `dense: ${dense_vectors.length} 条 x ${dense_vectors[0].length} 维 | ` +
+      `sparse: ${sparse_vectors.length} 条，词表大小 ${sparse.vocabSize}，` +
+      `首条非零项 ${Object.keys(sparse_vectors[0]).length} 个`,
+  );
+  // 查询侧必须复用同一个实例（同一词表），否则 id 对不上已存文档
+  const [querySparse] = sparse.encodeQueries(['奔跑的奶龙 室内']);
+  console.log(
+    '查询稀疏向量：非零项',
+    Object.keys(querySparse).length,
+    '| 最大 id',
+    Math.max(...Object.keys(querySparse).map(Number)),
+  );
 }
+
+setup3();
