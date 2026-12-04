@@ -104,6 +104,10 @@ async function setup2() {
   console.log('docs', docs);
 }
 
+/**
+ *
+ *
+ */
 async function setup3() {
   const COLLECTION_NAME = 'dragon_hybrid_demo';
   const DATA_PATH = '../../data/C4/metadata/dragon.json';
@@ -142,14 +146,53 @@ async function setup3() {
   if (!exists) {
     console.log(`正在删除已存在的Collection ${COLLECTION_NAME}`);
     await milvusClient.dropCollection({ collection_name: COLLECTION_NAME });
+  } else {
+    console.log(`正在创建Collection ${COLLECTION_NAME}`);
+    // 1. 定义Collectioon
+    const collection = await milvusClient.createCollection({
+      collection_name: COLLECTION_NAME,
+      fields: [
+        {
+          name: 'pc',
+          data_type: DataType.VarChar,
+          is_primary_key: true,
+          autoID: true,
+          max_length: 100,
+        },
+        {
+          name: 'img_id',
+          data_type: DataType.VarChar,
+          max_length: 100,
+        },
+        { name: 'path', data_type: DataType.VarChar, max_length: 256 },
+        { name: 'title', data_type: DataType.VarChar, max_length: 256 },
+        { name: 'description', data_type: DataType.VarChar, max_length: 4096 },
+        { name: 'category', data_type: DataType.VarChar, max_length: 64 },
+        { name: 'location', data_type: DataType.VarChar, max_length: 128 },
+        { name: 'environment', data_type: DataType.VarChar, max_length: 64 },
+        { name: 'sparse_vector', data_type: DataType.SparseFloatVector }, // 不写 dim
+        {
+          name: 'dense_vector',
+          data_type: DataType.FloatVector,
+          type_params: { dim: 1024 },
+        },
+      ],
+    });
+    console.log('Collection创建成功');
+    // 2. 创建索引
+    console.log('正在为新集合创建索引');
+    const index = milvusClient.createIndex({
+      collection_name: COLLECTION_NAME,
+      field_name: 'dense_vector',
+      index_name: 'dense_idx',
+      index_type: 'HNSW',
+      metric_type: 'COSINE',
+      params: { M: 16, efConstruction: 200 },
+    });
+    console.log('密集向量索引创建成功。');
+    await milvusClient.loadCollection({ collection_name: COLLECTION_NAME });
+    console.log(`Collection '${COLLECTION_NAME}' 已加载到内存。`);
+
+    // BGE-M3双向量生成
   }
-  const fileds = [
-    formatFieldSchema({
-      name: 'pc',
-      data_type: DataType.VarChar,
-      is_primary_key: true,
-      autoID: true,
-      max_length: 100,
-    }),
-  ];
 }
