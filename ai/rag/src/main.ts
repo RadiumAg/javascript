@@ -214,25 +214,9 @@ async function setup3() {
 
   // 4. 获取两种向量
   console.log('--> 正在生成向量嵌入...');
-  // 密集向量：语义编码，text-embedding-v3 输出 1024 维
-  const dense_vectors = await embeddingsModel.embedDocuments(docs);
-  // 稀疏向量：词频统计（TS 侧没有 BGEM3EmbeddingFunction，用 TF-IDF 近似）
   const sparse = createSparseVectorizer(docs);
-  const sparse_vectors = sparse.vectors;
-  console.log('--> 向量生成完成。');
-  console.log(
-    `dense: ${dense_vectors.length} 条 x ${dense_vectors[0].length} 维 | ` +
-      `sparse: ${sparse_vectors.length} 条，词表大小 ${sparse.vocabSize}，` +
-      `首条非零项 ${Object.keys(sparse_vectors[0]).length} 个`,
-  );
-  // 查询侧必须复用同一个实例（同一词表），否则 id 对不上已存文档
-  const [querySparse] = sparse.encodeQueries(['奔跑的奶龙 室内']);
-  console.log(
-    '查询稀疏向量：非零项',
-    Object.keys(querySparse).length,
-    '| 最大 id',
-    Math.max(...Object.keys(querySparse).map(Number)),
-  );
+  const sparse_vectors = sparse.vectors; // 稀疏向量：词频统计
+  const dense_vectors = await embeddingsModel.embedDocuments(docs); // 密集向量：语义编码
 }
 
 setup3();
