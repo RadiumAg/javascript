@@ -1,7 +1,10 @@
 import fs from 'fs';
 import path from 'path';
 import { ChatOpenAI, OpenAIEmbeddings } from '@langchain/openai';
-
+const chatModelBaseUrl =
+  'https://llm-7wjpczzepcqw0sdo.cn-beijing.maas.aliyuncs.com/compatible-mode/v1';
+const embeddingBaseUrl =
+  'https://llm-7wjpczzepcqw0sdo.cn-beijing.maas.aliyuncs.com/api/v1';
 function readFile(filePath: string) {
   // 读取文件，指定编码为 utf8
   const fileAbPath = path.join(import.meta.dirname, filePath);
@@ -11,22 +14,22 @@ function readFile(filePath: string) {
 }
 
 const chatModel = new ChatOpenAI({
-  model: 'qwen-flash',
+  model: 'qwen3.8-flas',
   apiKey: process.env.DASHSCOPE_API_KEY,
   configuration: {
-    baseURL: 'YOUR_DASHSCOPE_COMPATIBLE_URL',
+    baseURL: chatModelBaseUrl,
   },
 });
 
-const embeddings = new OpenAIEmbeddings({
+const embeddingsModel = new OpenAIEmbeddings({
   // 模型名以阿里云文档为准
-  model: 'YOUR_QWEN_EMBEDDING_MODEL',
+  model: 'tongyi-embedding-vision-flash-2026-03-06',
   configuration: {
-    baseURL: 'YOUR_DASHSCOPE_COMPATIBLE_URL',
+    baseURL: embeddingBaseUrl,
     defaultHeaders: {
       Authorization: `Bearer ${process.env.DASHSCOPE_API_KEY}`,
     },
   },
 });
 
-export { chatModel, readFile };
+export { chatModel, embeddingsModel, readFile };
