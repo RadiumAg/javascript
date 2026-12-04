@@ -1,10 +1,14 @@
 import * as dotenv from 'dotenv';
 import { chatModel, embeddingsModel, readFile } from './util';
+import { milvusAddress, milvusClient } from './milvus';
 import { MemoryVectorStore } from '@langchain/classic/vectorstores/memory';
 import { RecursiveCharacterTextSplitter } from 'langchain/text_splitter';
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { UnstructuredLoader } from '@langchain/community/document_loaders/fs/unstructured';
+import { Milvus } from '@langchain/community/vectorstores/milvus';
 import path from 'path';
+import { DataType, formatFieldSchema } from '@zilliz/milvus2-sdk-node';
+
 dotenv.config();
 
 const question = '文中举了哪些例子';
@@ -98,4 +102,54 @@ async function setup2() {
   const docs = await loader.load();
 
   console.log('docs', docs);
+}
+
+async function setup3() {
+  const COLLECTION_NAME = 'dragon_hybrid_demo';
+  const DATA_PATH = '../../data/C4/metadata/dragon.json';
+  const BATCH_SIZE = 50;
+  const content = readFile(DATA_PATH);
+  // 1. 创建document
+  const textSplitter = new RecursiveCharacterTextSplitter({
+    separators: [
+      '\n\n',
+      '\n',
+      ' ',
+      '.',
+      ',',
+      '\u200b',
+      '\uff0c',
+      '\u3001',
+      '\uff0e',
+      '\u3002',
+      '',
+    ],
+    chunkSize: 500, // 不用切太细
+    chunkOverlap: 1,
+  });
+  const texts = await textSplitter.createDocuments([content]);
+
+  const store = await Milvus.fromDocuments(texts, embeddingsModel, {
+    collectionName: 'easy_rl',
+    clientConfig: { address: milvusAddress }, // ← v3 的 ClientConfig
+    indexCreateOptions: { index_type: 'FLAT', metric_type: 'COSINE' },
+  });
+
+  const { value: exists } = await milvusClient.hasCollection({
+    collection_name: COLLECTION_NAME,
+  });
+
+  if (!exists) {
+    console.log(`正在删除已存在的Collection ${COLLECTION_NAME}`);
+    await milvusClient.dropCollection({ collection_name: COLLECTION_NAME });
+  }
+  const fileds = [
+    formatFieldSchema({
+      name: 'pc',
+      data_type: DataType.VarChar,
+      is_primary_key: true,
+      autoID: true,
+      max_length: 100,
+    }),
+  ];
 }
