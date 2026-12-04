@@ -177,7 +177,8 @@ async function setup3() {
   });
   console.log('Collection创建成功');
 
-  // 2. 两个向量列都要建索引；自己写入的稀疏向量用 IP（BM25 metric 只给 function 派生列）
+  // 2. 创建索引
+  console.log('正在为新集合创建索引');
   await milvusClient.createIndex({
     collection_name: COLLECTION_NAME,
     field_name: 'dense_vector',
@@ -201,22 +202,27 @@ async function setup3() {
   console.log(`Collection '${COLLECTION_NAME}' 已加载到内存。`);
 
   // 3. 拼出要向量化的文本（教程里的 docs）
-  const dataset = JSON.parse(readFile(DATA_PATH)) as Record<string, any>[];
-  const docs = dataset.map((item) => {
-    const getFileValue = (file: string) => (item[file] as string) || '';
-    return [
+  const dataset = JSON.parse(readFile(DATA_PATH));
+  const docs = [];
+  const metadata = [];
+  for (const item of dataset) {
+    const getFileValue = (file: string) => item[file] || '';
+    const parts = [
       getFileValue('title'),
       getFileValue('description'),
       getFileValue('location'),
       getFileValue('environment'),
-    ].join(' ');
-  });
+    ];
+    docs.push(parts.join(' '));
+    metadata.push(item);
+  }
 
   // 4. 获取两种向量
   console.log('--> 正在生成向量嵌入...');
   const sparse = createSparseVectorizer(docs);
   const sparse_vectors = sparse.vectors; // 稀疏向量：词频统计
   const dense_vectors = await embeddingsModel.embedDocuments(docs); // 密集向量：语义编码
+  const ids = [metadata.map((doc) => doc['img_id'])];
 }
 
 setup3();
