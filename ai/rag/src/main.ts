@@ -3,6 +3,8 @@ import { chatModel, embeddingsModel, readFile } from './util';
 import { MemoryVectorStore } from '@langchain/classic/vectorstores/memory';
 import { RecursiveCharacterTextSplitter } from 'langchain/text_splitter';
 import { ChatPromptTemplate } from '@langchain/core/prompts';
+import { UnstructuredLoader } from '@langchain/community/document_loaders/fs/unstructured';
+import path from 'path';
 dotenv.config();
 
 const question = '文中举了哪些例子';
@@ -59,4 +61,23 @@ async function setup() {
   }
 }
 
-setup();
+/**
+ *
+ * 数据准备
+ */
+async function setup2() {
+  const loader = new UnstructuredLoader(
+    path.join(import.meta.dirname, '../data/C2/pdf/rag.pdf'),
+    {
+      strategy: 'hi_res',
+      chunkingStrategy: 'by_title', // 按标题/语义块切，而不是按字数硬切
+      maxCharacters: 1000,
+      multiPageSections: true,
+    },
+  );
+  const docs = await loader.load();
+
+  console.log('docs', docs);
+}
+
+setup2();
