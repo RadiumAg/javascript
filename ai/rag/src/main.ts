@@ -222,7 +222,19 @@ async function setup3() {
   const sparse = createSparseVectorizer(docs);
   const sparse_vectors = sparse.vectors; // 稀疏向量：词频统计
   const dense_vectors = await embeddingsModel.embedDocuments(docs); // 密集向量：语义编码
-  const ids = [metadata.map((doc) => doc['img_id'])];
+  const rows = metadata.map((doc, i) => ({
+    img_id: doc.img_id,
+    path: doc.path,
+    title: doc.title,
+    description: doc.description,
+    category: doc.category,
+    location: doc.location,
+    environment: doc.environment,
+    dense_vector: dense_vectors[i], // number[1024]
+    sparse_vector: sparse_vectors[i], // { [termId]: weight } = SparseVectorDic
+  }));
+
+  await milvusClient.insert({ data: rows, collection_name: COLLECTION_NAME });
 }
 
 setup3();
