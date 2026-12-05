@@ -11,8 +11,13 @@ import { RecursiveCharacterTextSplitter } from 'langchain/text_splitter';
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { UnstructuredLoader } from '@langchain/community/document_loaders/fs/unstructured';
 import { Milvus } from '@langchain/community/vectorstores/milvus';
+import { Chroma } from '@langchain/community/vectorstores/chroma';
 import path from 'path';
 import { DataType, RRFRanker } from '@zilliz/milvus2-sdk-node';
+import { BiliBiliLoader } from './bilibiliLoader';
+import { AttributeInfo } from 'langchain/chains/query_constructor';
+import { SelfQueryRetriever } from 'langchain/retrievers/self_query';
+import { ChromaTranslator } from './chromaTranslator';
 
 dotenv.config();
 
@@ -272,7 +277,8 @@ async function setup3() {
     console.log('单独 密集向量搜索结果');
     const denseResults = await milvusClient.search({
       data: queryDenseVec,
-      params: { metric_type: 'COSINE', params: {} },
+      metric_type: 'COSINE',
+      params: { ef: 64 },
       output_fields: [
         'title',
         'path',
@@ -299,13 +305,13 @@ async function setup3() {
     const denseReq = {
       anns_field: 'dense_vector',
       data: queryDenseVec,
-      params: { metric_type: 'COSINE', params: { ef: 64 } },
+      params: { metric_type: 'COSINE', ef: 64 },
       expr: searchFilter,
     };
     const sparseReq = {
       anns_field: 'sparse_vector',
       data: querySparseVec,
-      params: { metric_type: 'IP', params: { drop_ratio_search: 0.2 } },
+      params: { metric_type: 'IP', drop_ratio_search: 0.2 },
       expr: searchFilter,
     };
     const hybridResults = await milvusClient.hybridSearch({
@@ -338,4 +344,85 @@ async function setup3() {
   await executeMixSearch();
 }
 
-setup3();
+// 查询构建
+async function setup4() {
+  //1. 初始化视频数据
+  const videoUrls = [
+    'https://www.bilibili.com/video/BV1Bo4y1A7FU',
+    'https://www.bilibili.com/video/BV1ug4y157xA',
+    'https://www.bilibili.com/video/BV1yh411V7ge',
+  ];
+
+  const bili = [];
+  try {
+    const loader = new BiliBiliLoader(videoUrls);
+    const docs = await loader.load();
+    console.log('docs', docs);
+
+    for (const doc of docs) {
+      const original = doc.metadata;
+      // 提取基本元数据字段
+      const metadata = {
+        title: original['title'] || '未知标题',
+        author: original['owner'] || '未知作者',
+        source: original['bvid'] || '未知ID',
+        view_count: original['view'] || 0,
+        length: original['duration'] || 0,
+      };
+      doc.metadata = metadata;
+      bili.push(doc);
+    }
+  } catch (e) {
+    console.log(`加载BiliBili视频失败: ${e instanceof Error ? e.message : ''}`);
+  }
+
+  // 2. 创建向量存储
+  const vectorstore = await Chroma.fromDocuments(bili, embeddingsModel, {
+    collectionName: 'bili_videos',
+    url: 'http://localhost:8000',
+  });
+
+  // 3. 配置元数据字段信息
+  const metadataFiledInfo = [
+    new AttributeInfo('title', 'string', '视频标题（字符串）'),
+    new AttributeInfo('author', 'string', '视频作者（字符串）'),
+    new AttributeInfo('view_count', 'integer', '视频观看次数（整数）'),
+    new AttributeInfo('length', 'integer', '视频长度，以秒为单位的整数'),
+  ];
+  // 4. 创建自查询检索器
+  const retriever = SelfQueryRetriever.fromLLM({
+    llm: chatModel,
+    vectorStore: vectorstore,
+    documentContents: '记录视频标题、作者、观看次数等信息的视频元数据',
+    attributeInfo: metadataFiledInfo,
+    structuredQueryTranslator: new ChromaTranslator(),
+    verbose: true,
+  });
+  // 5. 执行查询示例
+  const queries = ['时间最短的视频', '时长大于600秒的视频'];
+
+  for (const query of queries) {
+    console.log(`查询: ${query}`);
+    const result = await retriever.invoke(query);
+    if (result.length > 0) {
+      for (const doc of result) {
+        const title = doc.metadata['title'] ?? '未知标题';
+        const author = doc.metadata['author'] ?? '未知作者';
+        const view_count = doc.metadata['view_count'] ?? '未知';
+        const length = doc.metadata['length'] ?? '未知';
+        console.log(`标题: ${title}`);
+        console.log(`作者: ${author}`);
+        console.log(`观看次数: ${view_count}`);
+        console.log(`时长: ${length}秒`);
+        console.log('='.repeat(50));
+      }
+    } else {
+      console.log('未找到匹配的视频');
+    }
+  }
+}
+
+// setup1();
+// setup2();
+// setup3();
+setup4();

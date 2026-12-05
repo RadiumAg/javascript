@@ -10,10 +10,10 @@ importers:
     dependencies:
       '@langchain/classic':
         specifier: ^1.0.63
-        version: 1.0.63(@aws-sdk/credential-provider-node@3.972.100)(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@opentelemetry/api@1.10.0)(@smithy/signature-v4@5.7.5)(cheerio@1.2.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(undici@7.30.3)(ws@8.23.1)
+        version: 1.0.63(@aws-sdk/credential-provider-node@3.972.100)(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@opentelemetry/api@1.10.0)(@smithy/signature-v4@5.7.5)(cheerio@1.2.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(peggy@5.1.1)(undici@7.30.3)(ws@8.23.1)
       '@langchain/community':
         specifier: ^0.3.47
-        version: 0.3.59(c4f290df247ca4b64dfca2387ac91f68)
+        version: 0.3.59(b9d166c0371244242d6b62f007386aaf)
       '@langchain/core':
         specifier: ^0.3.61
         version: 0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))
@@ -41,18 +41,24 @@ importers:
       cheerio:
         specifier: ^1.1.0
         version: 1.2.0
+      chromadb:
+        specifier: ^3.5.0
+        version: 3.5.0
       dotenv:
         specifier: ^16.5.0
         version: 16.5.0
       langchain:
         specifier: ^0.3.29
-        version: 0.3.37(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@langchain/ollama@0.2.3(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))))(@opentelemetry/api@1.10.0)(axios@1.20.0)(cheerio@1.2.0)(handlebars@4.7.10)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(ws@8.23.1)
+        version: 0.3.37(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@langchain/ollama@0.2.3(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))))(@opentelemetry/api@1.10.0)(axios@1.20.0)(cheerio@1.2.0)(handlebars@4.7.10)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(peggy@5.1.1)(ws@8.23.1)
       milvus2-sdk-node:
         specifier: link:@types/@zilliz/milvus2-sdk-node
         version: link:@types/@zilliz/milvus2-sdk-node
       pdf-parse:
         specifier: ^1.1.1
         version: 1.1.1
+      peggy:
+        specifier: ^5.1.1
+        version: 5.1.1
       zod:
         specifier: ^3.25.67
         version: 3.25.67
@@ -152,7 +158,6 @@ packages:
 
   '@browserbasehq/stagehand@1.0.1':
     resolution: {integrity: sha512-PdKQFAtfRInx3F33ww5pp3ZLn/HohvAK/bwTFhxaIHa1ruaCh7mJuK9AXtE+WxATCsAup9jceH4BaaoJtZoErA==}
-    deprecated: This version is no longer maintained. Please upgrade to the latest version of @browserbasehq/stagehand.
     peerDependencies:
       '@playwright/test': ^1.42.1
       deepmerge: ^4.3.1
@@ -926,6 +931,10 @@ packages:
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
     engines: {node: '>=8.0.0'}
 
+  '@peggyjs/from-mem@4.0.0':
+    resolution: {integrity: sha512-JrTyhN5Vo2K3Ktz+bTTpt7ueL6PRG/11xhW7BdSK2TaJIbxSJpRk10TLn+4eBPQUCtrkQeYAg0MlVrc9QZMFEg==}
+    engines: {node: '>=22'}
+
   '@petamoriken/float16@3.9.3':
     resolution: {integrity: sha512-8awtpHXCx/bNpFt4mt2xdkgtgVvKqty8VbjHI/WWWQuEw+KLzFot3f4+LkQY9YmOtq7A5GdOnqoIC8Pdygjk2g==}
 
@@ -1165,6 +1174,43 @@ packages:
     resolution: {integrity: sha512-WDrybc/gKFpTYQutKIK6UvfcuxijIZfMfXaYm8NMsPQxSYvf+13fXUJ4rztGGbJcBQ/GF55gvrZ0Bc0bj/mqvg==}
     engines: {node: '>=20.18.1'}
 
+  chromadb-js-bindings-darwin-arm64@1.3.4:
+    resolution: {integrity: sha512-pDdWCcR0hCz3pSDiIijBito7YG6FumewfzYE2mIjSwjrO1CKSfQKLwDdTVK4ZNpVGQa16ePoMX+pg7ShSUARJg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [darwin]
+
+  chromadb-js-bindings-darwin-x64@1.3.4:
+    resolution: {integrity: sha512-5vKVFXSFo+S9qC9by/7oofjcXqQK4IGHiUnPrvTfc7B52gNlPSKeyDO1wha556COc3KtXSZjICEH0nYBJ8UXng==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [darwin]
+
+  chromadb-js-bindings-linux-arm64-gnu@1.3.4:
+    resolution: {integrity: sha512-ELiqDZzU5mZd1BvZugGrhoMkVeNyQaa+PGizd06WIpIJVoHY+S+9ZBjdeM6ZkRnL3vTxD79XBrosxNWhzqy/kg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  chromadb-js-bindings-linux-x64-gnu@1.3.4:
+    resolution: {integrity: sha512-HmTUe7PEIaBngCQ70Yyle81z2wYyg9OMgJYyRUNBYCBp4ED6zTmdaOro41Vs/c/h2UyQeBXFIKNmHDeD2Nr2fw==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  chromadb-js-bindings-win32-x64-msvc@1.3.4:
+    resolution: {integrity: sha512-punrofQRzKspNMxHmv24qoPeRycV2T3KfedekGV4lOuPPG14i6qggS4x/OWLSAK7ozPfBbrzCejvCa5wfvujhQ==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [win32]
+
+  chromadb@3.5.0:
+    resolution: {integrity: sha512-A68f2RQjY3R95Pzy0j3ykOu6fi+WWCN1tjbvzrZXZoYQ1d7ZjgWr1FyzitZCeaz/0qmc8y2LEK7QmlxloOAs9Q==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   cliui@8.0.1:
     resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
     engines: {node: '>=12'}
@@ -1202,6 +1248,10 @@ packages:
   combined-stream@1.0.8:
     resolution: {integrity: sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg==}
     engines: {node: '>= 0.8'}
+
+  commander@14.0.3:
+    resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
+    engines: {node: '>=20'}
 
   console-table-printer@2.16.1:
     resolution: {integrity: sha512-Sc9FRJ4O9xKGNrvulNdPfK5SyBcZ6lcaRnDE4AQ/uw6IDtjHhsqyzzqcnMikjyGaiOOF2tNOKoBhbVjRvFy9Lw==}
@@ -1807,6 +1857,11 @@ packages:
     resolution: {integrity: sha512-v6ZJ/efsBpGrGGknjtq9J/oC8tZWq0KWL5vQrk2GlzLEQPUDB1ex+13Rmidl1neNN358Jn9EHZw5y07FFtaC7A==}
     engines: {node: '>=6.8.1'}
 
+  peggy@5.1.1:
+    resolution: {integrity: sha512-HhhbwH1MoCq9YNqeC2n1ap6YzLSL1YUgUxGoeiXcmGOlAYTqxwmifPJ7gFZtkR/S2+KXZ6BkJ5FfycTtq9oCRQ==}
+    engines: {node: '>=22'}
+    hasBin: true
+
   playwright-core@1.65.2:
     resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
     engines: {node: '>=20'}
@@ -1878,6 +1933,10 @@ packages:
 
   snappyjs@0.7.0:
     resolution: {integrity: sha512-u5iEEXkMe2EInQio6Wv9LWHOQYRDbD2O9hzS27GpT/lwfIQhTCnHCTqedqHIHe9ZcvQo+9au6vngQayipz1NYw==}
+
+  source-map-generator@2.0.7:
+    resolution: {integrity: sha512-DJBSmVt7U50+Z+MihfPJKhrbAAC0VHriNQlufDfgaikQfAmPck05rjJ9BO2LXTabA6644umhFm2+XZ8aRZxTkQ==}
+    engines: {node: '>=20'}
 
   source-map@0.6.1:
     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
@@ -2474,7 +2533,7 @@ snapshots:
 
   '@js-sdsl/ordered-map@4.4.2': {}
 
-  '@langchain/classic@1.0.63(@aws-sdk/credential-provider-node@3.972.100)(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@opentelemetry/api@1.10.0)(@smithy/signature-v4@5.7.5)(cheerio@1.2.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(undici@7.30.3)(ws@8.23.1)':
+  '@langchain/classic@1.0.63(@aws-sdk/credential-provider-node@3.972.100)(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@opentelemetry/api@1.10.0)(@smithy/signature-v4@5.7.5)(cheerio@1.2.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(peggy@5.1.1)(undici@7.30.3)(ws@8.23.1)':
     dependencies:
       '@langchain/core': 0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))
       '@langchain/openai': 1.8.6(@aws-sdk/credential-provider-node@3.972.100)(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)
@@ -2488,6 +2547,7 @@ snapshots:
     optionalDependencies:
       cheerio: 1.2.0
       langsmith: 0.14.3(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(ws@8.23.1)
+      peggy: 5.1.1
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
       - '@modelcontextprotocol/sdk'
@@ -2501,7 +2561,7 @@ snapshots:
       - undici
       - ws
 
-  '@langchain/community@0.3.59(c4f290df247ca4b64dfca2387ac91f68)':
+  '@langchain/community@0.3.59(b9d166c0371244242d6b62f007386aaf)':
     dependencies:
       '@browserbasehq/stagehand': 1.0.1(@playwright/test@1.65.2)(deepmerge@4.3.1)(dotenv@16.5.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(zod@3.25.67)
       '@ibm-cloud/watsonx-ai': 1.7.17
@@ -2512,7 +2572,7 @@ snapshots:
       flat: 5.0.2
       ibm-cloud-sdk-core: 5.9.5
       js-yaml: 4.3.2
-      langchain: 0.3.37(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@langchain/ollama@0.2.3(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))))(@opentelemetry/api@1.10.0)(axios@1.20.0)(cheerio@1.2.0)(handlebars@4.7.10)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(ws@8.23.1)
+      langchain: 0.3.37(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@langchain/ollama@0.2.3(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))))(@opentelemetry/api@1.10.0)(axios@1.20.0)(cheerio@1.2.0)(handlebars@4.7.10)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(peggy@5.1.1)(ws@8.23.1)
       langsmith: 0.3.87(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))
       math-expression-evaluator: 2.0.7
       openai: 7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)
@@ -2525,6 +2585,7 @@ snapshots:
       '@smithy/signature-v4': 5.7.5
       '@zilliz/milvus2-sdk-node': 3.0.11
       cheerio: 1.2.0
+      chromadb: 3.5.0
       jsonwebtoken: 9.0.3
       pdf-parse: 1.1.1
       playwright: 1.65.2
@@ -2633,6 +2694,10 @@ snapshots:
       weaviate-client: 3.15.3
 
   '@opentelemetry/api@1.10.0': {}
+
+  '@peggyjs/from-mem@4.0.0':
+    dependencies:
+      semver: 7.8.6
 
   '@petamoriken/float16@3.9.3': {}
 
@@ -2916,6 +2981,31 @@ snapshots:
       undici: 7.30.3
       whatwg-mimetype: 4.0.0
 
+  chromadb-js-bindings-darwin-arm64@1.3.4:
+    optional: true
+
+  chromadb-js-bindings-darwin-x64@1.3.4:
+    optional: true
+
+  chromadb-js-bindings-linux-arm64-gnu@1.3.4:
+    optional: true
+
+  chromadb-js-bindings-linux-x64-gnu@1.3.4:
+    optional: true
+
+  chromadb-js-bindings-win32-x64-msvc@1.3.4:
+    optional: true
+
+  chromadb@3.5.0:
+    dependencies:
+      semver: 7.8.6
+    optionalDependencies:
+      chromadb-js-bindings-darwin-arm64: 1.3.4
+      chromadb-js-bindings-darwin-x64: 1.3.4
+      chromadb-js-bindings-linux-arm64-gnu: 1.3.4
+      chromadb-js-bindings-linux-x64-gnu: 1.3.4
+      chromadb-js-bindings-win32-x64-msvc: 1.3.4
+
   cliui@8.0.1:
     dependencies:
       string-width: 4.2.3
@@ -2956,6 +3046,8 @@ snapshots:
   combined-stream@1.0.8:
     dependencies:
       delayed-stream: 1.0.0
+
+  commander@14.0.3: {}
 
   console-table-printer@2.16.1:
     dependencies:
@@ -3293,7 +3385,7 @@ snapshots:
 
   kuler@2.0.0: {}
 
-  langchain@0.3.37(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@langchain/ollama@0.2.3(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))))(@opentelemetry/api@1.10.0)(axios@1.20.0)(cheerio@1.2.0)(handlebars@4.7.10)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(ws@8.23.1):
+  langchain@0.3.37(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@langchain/ollama@0.2.3(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))))(@opentelemetry/api@1.10.0)(axios@1.20.0)(cheerio@1.2.0)(handlebars@4.7.10)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(peggy@5.1.1)(ws@8.23.1):
     dependencies:
       '@langchain/core': 0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))
       '@langchain/openai': 0.6.17(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(ws@8.23.1)
@@ -3312,6 +3404,7 @@ snapshots:
       axios: 1.20.0(debug@4.4.3)
       cheerio: 1.2.0
       handlebars: 4.7.10
+      peggy: 5.1.1
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - '@opentelemetry/exporter-trace-otlp-proto'
@@ -3495,6 +3588,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  peggy@5.1.1:
+    dependencies:
+      '@peggyjs/from-mem': 4.0.0
+      commander: 14.0.3
+      source-map-generator: 2.0.7
+
   playwright-core@1.65.2: {}
 
   playwright@1.65.2:
@@ -3582,6 +3681,8 @@ snapshots:
   simple-wcswidth@1.1.2: {}
 
   snappyjs@0.7.0: {}
+
+  source-map-generator@2.0.7: {}
 
   source-map@0.6.1: {}
 
