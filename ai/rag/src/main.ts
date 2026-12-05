@@ -12,7 +12,7 @@ import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { UnstructuredLoader } from '@langchain/community/document_loaders/fs/unstructured';
 import { Milvus } from '@langchain/community/vectorstores/milvus';
 import path from 'path';
-import { DataType } from '@zilliz/milvus2-sdk-node';
+import { DataType, RRFRanker } from '@zilliz/milvus2-sdk-node';
 
 dotenv.config();
 
@@ -251,7 +251,7 @@ async function setup3() {
   // 6. 生成查询向量
   async function buildQueryVectors(searchQuery: string, docs: string[]) {
     const queryEmbeddings = createSparseVectorizer([searchQuery]);
-    const queryDenseVec = await embeddingsModel.embedDocuments(docs);
+    const queryDenseVec = await embeddingsModel.embedDocuments([searchQuery]);
     const querySparseVec = queryEmbeddings.vectors;
     return { queryDenseVec, querySparseVec };
   }
@@ -271,7 +271,8 @@ async function setup3() {
     // 先执行单独的搜索
     console.log('单独 密集向量搜索结果');
     const denseResults = await milvusClient.search({
-      params: { metric_type: 'IP', params: {} },
+      data: queryDenseVec,
+      params: { metric_type: 'COSINE', params: {} },
       output_fields: [
         'title',
         'path',
@@ -293,6 +294,40 @@ async function setup3() {
     });
 
     console.log('[混合] 稀疏+密集向量搜索结果');
+    const rerank = RRFRanker(60);
+    // 创建搜索请求：Python 的 AnnSearchRequest 在 JS 里就是 data 数组中的一项
+    const denseReq = {
+      anns_field: 'dense_vector',
+      data: queryDenseVec,
+      params: { metric_type: 'COSINE', params: { ef: 64 } },
+      expr: searchFilter,
+    };
+    const sparseReq = {
+      anns_field: 'sparse_vector',
+      data: querySparseVec,
+      params: { metric_type: 'IP', params: { drop_ratio_search: 0.2 } },
+      expr: searchFilter,
+    };
+    const hybridResults = await milvusClient.hybridSearch({
+      collection_name: COLLECTION_NAME,
+      data: [denseReq, sparseReq],
+      rerank,
+      limit: topk,
+      output_fields: [
+        'title',
+        'path',
+        'description',
+        'category',
+        'location',
+        'environment',
+      ],
+    });
+
+    hybridResults.results.forEach((hit, i) => {
+      console.log(`${i + 1}. ${hit.title} (Score: ${hit.score.toFixed(4)})`);
+      console.log(`    路径: ${hit.path}`);
+      console.log(`    描述: ${String(hit.description).slice(0, 100)}...`);
+    });
   }
 
   await createDocuments();
