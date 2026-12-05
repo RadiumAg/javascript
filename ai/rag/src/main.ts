@@ -9,9 +9,11 @@ import { milvusAddress, milvusClient } from './milvus';
 import { MemoryVectorStore } from '@langchain/classic/vectorstores/memory';
 import { RecursiveCharacterTextSplitter } from 'langchain/text_splitter';
 import { ChatPromptTemplate } from '@langchain/core/prompts';
+import { Document } from '@langchain/core/documents';
 import { UnstructuredLoader } from '@langchain/community/document_loaders/fs/unstructured';
 import { Milvus } from '@langchain/community/vectorstores/milvus';
 import { Chroma } from '@langchain/community/vectorstores/chroma';
+import { ChatOpenAI } from '@langchain/openai';
 import path from 'path';
 import { DataType, RRFRanker } from '@zilliz/milvus2-sdk-node';
 import { BiliBiliLoader } from './bilibiliLoader';
@@ -422,7 +424,87 @@ async function setup4() {
   }
 }
 
+// 查询翻译
+async function setup5() {
+  const query = '时间最短的视频';
+  const prompt = `你是一个智能助手，请将用户的问题转换成一个用于排序视频的JSON指令。
+
+你需要识别用户想要排序的字段和排序方向。
+- 排序字段必须是 'view_count' (观看次数) 或 'length' (时长) 之一。
+- 排序方向必须是 'asc' (升序) 或 'desc' (降序) 之一。
+
+例如:
+- '时间最短的视频' 或 '哪个视频时间最短' 应转换为 {"sort_by": "length", "order": "asc"}
+- '播放量最高的视频' 或 '哪个视频最火' 应转换为 {"sort_by": "view_count", "order": "desc"}
+
+请根据以下问题生成JSON指令:
+原始问题: "${query}"
+
+JSON指令:`;
+
+  try {
+    // 请求LLM生成指令，并指定返回JSON格式
+    // JS 版 temperature是构造参数（invoke options 不收），response_format 才是调用参数
+    const jsonModel = new ChatOpenAI({
+      model: chatModel.model,
+      temperature: 0,
+      apiKey: process.env.DASHSCOPE_API_KEY,
+      configuration: {
+        baseURL: 'https://maas.qianwenaiapi.com/compatible-mode/v1',
+      },
+    });
+    const response = await jsonModel.invoke(prompt, {
+      response_format: { type: 'json_object' },
+    });
+    const instruction = JSON.parse(response.content as string);
+    console.log('排序指令:', instruction);
+    // 解析指令并执行排序（LLM 按 prompt 约定返回 snake_case 的 sort_by）
+    const sortBy = instruction.sort_by;
+    const order = instruction.order;
+    if (
+      ['length', 'view_count'].includes(sortBy) &&
+      ['asc', 'desc'].includes(order)
+    ) {
+      // 在代码中执行排序：先取回集合里全部文档
+      const vectorstore = await Chroma.fromExistingCollection(embeddingsModel, {
+        collectionName: 'bili_videos',
+        url: 'http://localhost:8000',
+      });
+      const collection = await vectorstore.ensureCollection();
+      const all = await collection.get();
+      const allDocuments = (all.documents ?? []).map(
+        (content, i) =>
+          new Document({
+            pageContent: content ?? '',
+            metadata: all.metadatas?.[i] ?? {},
+          }),
+      );
+
+      const reverseOrder = order === 'desc';
+      const sortedDocs = [...allDocuments].sort((a, b) => {
+        const av = Number(a.metadata[sortBy] ?? 0);
+        const bv = Number(b.metadata[sortBy] ?? 0);
+        return reverseOrder ? bv - av : av - bv;
+      });
+
+      // 获取排序后的第一个结果并打印
+      if (sortedDocs.length > 0) {
+        const doc = sortedDocs[0];
+        console.log(`标题: ${doc.metadata['title'] ?? '未知标题'}`);
+        console.log(`作者: ${doc.metadata['author'] ?? '未知作者'}`);
+        console.log(`观看次数: ${doc.metadata['view_count'] ?? '未知'}`);
+        console.log(`时长: ${doc.metadata['length'] ?? '未知'}秒`);
+        console.log('='.repeat(50));
+      }
+    } else {
+      console.log('无效的排序指令:', instruction);
+    }
+  } catch (e) {
+    console.log(`解析或执行指令失败：${e instanceof Error ? e.message : ''}`);
+  }
+}
+
 // setup1();
 // setup2();
 // setup3();
-setup4();
+// setup4();
