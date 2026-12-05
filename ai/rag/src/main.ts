@@ -285,6 +285,14 @@ async function setup3() {
       anns_field: 'dense_vector',
       collection_name: COLLECTION_NAME,
     });
+
+    denseResults.results.forEach((hit, i) => {
+      console.log(`${i + 1}. ${hit.title} (Score: ${hit.score.toFixed(4)})`);
+      console.log(`    路径: ${hit.path}`);
+      console.log(`    描述: ${String(hit.description).slice(0, 100)}...`);
+    });
+
+    console.log('[混合] 稀疏+密集向量搜索结果');
   }
 
   await createDocuments();
