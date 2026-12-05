@@ -117,134 +117,182 @@ async function setup3() {
   const COLLECTION_NAME = 'dragon_hybrid_demo';
   const DATA_PATH = '../data/C4/metadata/dragon.json';
   const BATCH_SIZE = 50;
-  const content = readFile(DATA_PATH);
+
   // 1. 创建document
-  const textSplitter = new RecursiveCharacterTextSplitter({
-    separators: [
-      '\n\n',
-      '\n',
-      ' ',
-      '.',
-      ',',
-      '\u200b',
-      '\uff0c',
-      '\u3001',
-      '\uff0e',
-      '\u3002',
-      '',
-    ],
-    chunkSize: 500, // 不用切太细
-    chunkOverlap: 1,
-  });
-  const texts = await textSplitter.createDocuments([content]);
-
-  const { value: exists } = await milvusClient.hasCollection({
-    collection_name: COLLECTION_NAME,
-  });
-
-  if (exists) {
-    console.log(`正在删除已存在的Collection ${COLLECTION_NAME}`);
-    await milvusClient.dropCollection({ collection_name: COLLECTION_NAME });
+  async function createDocuments() {
+    const content = readFile(DATA_PATH);
+    const textSplitter = new RecursiveCharacterTextSplitter({
+      separators: [
+        '\n\n',
+        '\n',
+        ' ',
+        '.',
+        ',',
+        '\u200b',
+        '\uff0c',
+        '\u3001',
+        '\uff0e',
+        '\u3002',
+        '',
+      ],
+      chunkSize: 500, // 不用切太细
+      chunkOverlap: 1,
+    });
+    return await textSplitter.createDocuments([content]);
   }
 
-  console.log(`正在创建Collection ${COLLECTION_NAME}`);
-  // 1. 定义 Collection
-  await milvusClient.createCollection({
-    collection_name: COLLECTION_NAME,
-    fields: [
-      {
-        name: 'pk',
-        data_type: DataType.VarChar,
-        is_primary_key: true,
-        autoID: true,
-        max_length: 100,
-      },
-      { name: 'img_id', data_type: DataType.VarChar, max_length: 100 },
-      { name: 'path', data_type: DataType.VarChar, max_length: 256 },
-      { name: 'title', data_type: DataType.VarChar, max_length: 256 },
-      { name: 'description', data_type: DataType.VarChar, max_length: 4096 },
-      { name: 'category', data_type: DataType.VarChar, max_length: 64 },
-      { name: 'location', data_type: DataType.VarChar, max_length: 128 },
-      { name: 'environment', data_type: DataType.VarChar, max_length: 64 },
-      // 两列都由我们自己写入，所以都不是 function output
-      { name: 'sparse_vector', data_type: DataType.SparseFloatVector },
-      {
-        name: 'dense_vector',
-        data_type: DataType.FloatVector,
-        type_params: { dim: 1024 },
-      },
-    ],
-  });
-  console.log('Collection创建成功');
+  // 2. 定义 Collection（已存在则先删除）
+  async function createCollection() {
+    const { value: exists } = await milvusClient.hasCollection({
+      collection_name: COLLECTION_NAME,
+    });
 
-  // 2. 创建索引
-  console.log('正在为新集合创建索引');
-  await milvusClient.createIndex({
-    collection_name: COLLECTION_NAME,
-    field_name: 'dense_vector',
-    index_name: 'dense_idx',
-    index_type: 'HNSW',
-    metric_type: 'COSINE',
-    params: { M: 16, efConstruction: 200 },
-  });
-  console.log('密集向量索引创建成功。');
+    if (exists) {
+      console.log(`正在删除已存在的Collection ${COLLECTION_NAME}`);
+      await milvusClient.dropCollection({ collection_name: COLLECTION_NAME });
+    }
 
-  await milvusClient.createIndex({
-    collection_name: COLLECTION_NAME,
-    field_name: 'sparse_vector',
-    index_name: 'sparse_idx',
-    index_type: 'SPARSE_INVERTED_INDEX',
-    metric_type: 'IP',
-  });
-  console.log('稀疏向量索引创建成功。');
-
-  await milvusClient.loadCollection({ collection_name: COLLECTION_NAME });
-  console.log(`Collection '${COLLECTION_NAME}' 已加载到内存。`);
-
-  // 3. 拼出要向量化的文本（教程里的 docs）
-  const dataset = JSON.parse(readFile(DATA_PATH));
-  const docs = [];
-  const metadata = [];
-  for (const item of dataset) {
-    const getFileValue = (file: string) => item[file] || '';
-    const parts = [
-      getFileValue('title'),
-      getFileValue('description'),
-      getFileValue('location'),
-      getFileValue('environment'),
-    ];
-    docs.push(parts.join(' '));
-    metadata.push(item);
+    console.log(`正在创建Collection ${COLLECTION_NAME}`);
+    await milvusClient.createCollection({
+      collection_name: COLLECTION_NAME,
+      fields: [
+        {
+          name: 'pk',
+          data_type: DataType.VarChar,
+          is_primary_key: true,
+          autoID: true,
+          max_length: 100,
+        },
+        { name: 'img_id', data_type: DataType.VarChar, max_length: 100 },
+        { name: 'path', data_type: DataType.VarChar, max_length: 256 },
+        { name: 'title', data_type: DataType.VarChar, max_length: 256 },
+        { name: 'description', data_type: DataType.VarChar, max_length: 4096 },
+        { name: 'category', data_type: DataType.VarChar, max_length: 64 },
+        { name: 'location', data_type: DataType.VarChar, max_length: 128 },
+        { name: 'environment', data_type: DataType.VarChar, max_length: 64 },
+        // 两列都由我们自己写入，所以都不是 function output
+        { name: 'sparse_vector', data_type: DataType.SparseFloatVector },
+        {
+          name: 'dense_vector',
+          data_type: DataType.FloatVector,
+          type_params: { dim: '1024' },
+        },
+      ],
+    });
+    console.log('Collection创建成功');
   }
 
-  // 4. 获取两种向量
-  console.log('--> 正在生成向量嵌入...');
-  const sparse = createSparseVectorizer(docs);
-  const sparse_vectors = sparse.vectors; // 稀疏向量：词频统计
-  const dense_vectors = await embeddingsModel.embedDocuments(docs); // 密集向量：语义编码
-  const rows = metadata.map((doc, i) => ({
-    img_id: doc.img_id,
-    path: doc.path,
-    title: doc.title,
-    description: doc.description,
-    category: doc.category,
-    location: doc.location,
-    environment: doc.environment,
-    dense_vector: dense_vectors[i], // number[1024]
-    sparse_vector: sparse_vectors[i], // { [termId]: weight } = SparseVectorDic
-  }));
+  // 3. 创建索引并加载到内存
+  async function createIndexes() {
+    console.log('正在为新集合创建索引');
+    await milvusClient.createIndex({
+      collection_name: COLLECTION_NAME,
+      field_name: 'dense_vector',
+      index_name: 'dense_idx',
+      index_type: 'HNSW',
+      metric_type: 'COSINE',
+      params: { M: 16, efConstruction: 200 },
+    });
+    console.log('密集向量索引创建成功。');
 
-  await milvusClient.insert({ data: rows, collection_name: COLLECTION_NAME });
+    await milvusClient.createIndex({
+      collection_name: COLLECTION_NAME,
+      field_name: 'sparse_vector',
+      index_name: 'sparse_idx',
+      index_type: 'SPARSE_INVERTED_INDEX',
+      metric_type: 'IP',
+    });
+    console.log('稀疏向量索引创建成功。');
 
-  const searchQuery = '悬崖上的巨龙';
-  const searchFilter =
-    'category in ["western_dragon", "chinese_dragon", "movie_character"]';
-  const topk = 5;
+    await milvusClient.loadCollection({ collection_name: COLLECTION_NAME });
+    console.log(`Collection '${COLLECTION_NAME}' 已加载到内存。`);
+  }
 
-  // 生成查询向量
-  const queryEmbeddings = createSparseVectorizer([searchQuery]);
-  const queryDenseVec = await embeddingsModel.embedDocuments(docs);
-  const querySparseVec = queryEmbeddings.vectors;
+  // 4. 拼出要向量化的文本（教程里的 docs）
+  function buildDocs() {
+    const dataset = JSON.parse(readFile(DATA_PATH));
+    const docs = [];
+    const metadata = [];
+    for (const item of dataset) {
+      const getFileValue = (file: string) => item[file] || '';
+      const parts = [
+        getFileValue('title'),
+        getFileValue('description'),
+        getFileValue('location'),
+        getFileValue('environment'),
+      ];
+      docs.push(parts.join(' '));
+      metadata.push(item);
+    }
+    return { docs, metadata };
+  }
+
+  // 5. 获取两种向量并插入
+  async function embedAndInsert(docs: string[], metadata: any[]) {
+    console.log('--> 正在生成向量嵌入...');
+    const sparse = createSparseVectorizer(docs);
+    const sparse_vectors = sparse.vectors; // 稀疏向量：词频统计
+    const dense_vectors = await embeddingsModel.embedDocuments(docs); // 密集向量：语义编码
+    const rows = metadata.map((doc, i) => ({
+      img_id: doc.img_id,
+      path: doc.path,
+      title: doc.title,
+      description: doc.description,
+      category: doc.category,
+      location: doc.location,
+      environment: doc.environment,
+      dense_vector: dense_vectors[i], // number[1024]
+      sparse_vector: sparse_vectors[i], // { [termId]: weight } = SparseVectorDic
+    }));
+
+    await milvusClient.insert({ data: rows, collection_name: COLLECTION_NAME });
+  }
+
+  // 6. 生成查询向量
+  async function buildQueryVectors(searchQuery: string, docs: string[]) {
+    const queryEmbeddings = createSparseVectorizer([searchQuery]);
+    const queryDenseVec = await embeddingsModel.embedDocuments(docs);
+    const querySparseVec = queryEmbeddings.vectors;
+    return { queryDenseVec, querySparseVec };
+  }
+
+  // 7. 执行混合检索
+  async function executeMixSearch() {
+    const searchQuery = '悬崖上的巨龙';
+    const searchFilter =
+      'category in ["western_dragon", "chinese_dragon", "movie_character"]';
+    const topk = 5;
+
+    const { queryDenseVec, querySparseVec } = await buildQueryVectors(
+      searchQuery,
+      docs,
+    );
+
+    // 先执行单独的搜索
+    console.log('单独 密集向量搜索结果');
+    const denseResults = await milvusClient.search({
+      params: { metric_type: 'IP', params: {} },
+      output_fields: [
+        'title',
+        'path',
+        'description',
+        'category',
+        'location',
+        'environment',
+      ],
+      limit: topk,
+      expr: searchFilter,
+      anns_field: 'dense_vector',
+      collection_name: COLLECTION_NAME,
+    });
+  }
+
+  await createDocuments();
+  await createCollection();
+  await createIndexes();
+  const { docs, metadata } = buildDocs();
+  await embedAndInsert(docs, metadata);
+  await executeMixSearch();
 }
 
 setup3();
