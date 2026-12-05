@@ -508,3 +508,4 @@ JSON指令:`;
 // setup2();
 // setup3();
 // setup4();
+// setup5();
