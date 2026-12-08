@@ -456,7 +456,10 @@ export class RecipeRAGSystem {
 
     // 6. 初始化检索优化模块
     console.log('初始化检索优化...');
-    this.retrieval_module = new RetrievalOptimizationModule(vectorstore, chunks);
+    this.retrieval_module = new RetrievalOptimizationModule(
+      vectorstore,
+      chunks,
+    );
 
     // 7. 显示统计信息
     const stats = data.getStatistics();
@@ -625,7 +628,8 @@ export class RecipeRAGSystem {
     }
 
     // 难度关键词
-    const difficulty_keywords = DataPreparationModule.getSupportedDifficulties();
+    const difficulty_keywords =
+      DataPreparationModule.getSupportedDifficulties();
     for (const diff of [...difficulty_keywords].sort(
       (a, b) => b.length - a.length,
     )) {
@@ -723,6 +727,9 @@ async function main(): Promise<void> {
 }
 
 // 等价于 Python 的 if __name__ == '__main__'
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   main();
 }
