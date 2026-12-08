@@ -6,6 +6,28 @@ import { MarkdownHeaderTextSplitter } from './markdownHeaderTextSplitter';
 
 const DEFAULT_CHUNK_SIZE = 1000;
 
+// 提取菜品分类
+const CATEGORY_MAPPING: Record<string, string> = {
+  meat_dish: '荤菜',
+  vegetable_dish: '素菜',
+  soup: '汤品',
+  dessert: '甜品',
+  breakfast: '早餐',
+  staple: '主食',
+  aquatic: '水产',
+  condiment: '调料',
+  drink: '饮品',
+};
+
+// 分析难度等级：从多星到少星匹配，★★★★★ 必须先于 ★★★★ 判断（子串关系）
+const DIFFICULTY_LEVELS: [string, string][] = [
+  ['★★★★★', '非常困难'],
+  ['★★★★', '困难'],
+  ['★★★', '中等'],
+  ['★★', '简单'],
+  ['★', '容易'],
+];
+
 export class DataPreparationModule {
   data_path: string | undefined;
   documents: Document[] = [];
@@ -91,22 +113,9 @@ export class DataPreparationModule {
     const filePath = (doc.metadata['source'] as string) ?? '';
     const parts = filePath.split(path.sep);
 
-    // 提取菜品分类
-    const categoryMapping: Record<string, string> = {
-      meat_dish: '荤菜',
-      vegetable_dish: '素菜',
-      soup: '汤品',
-      dessert: '甜品',
-      breakfast: '早餐',
-      staple: '主食',
-      aquatic: '水产',
-      condiment: '调料',
-      drink: '饮品',
-    };
-
     // 从文件路径推断分类
     doc.metadata['category'] = '其他';
-    for (const [key, value] of Object.entries(categoryMapping)) {
+    for (const [key, value] of Object.entries(CATEGORY_MAPPING)) {
       if (parts.includes(key)) {
         doc.metadata['category'] = value;
         break;
@@ -116,17 +125,9 @@ export class DataPreparationModule {
     // 提取菜品名称（Path.stem = 去扩展名的文件名）
     doc.metadata['dish_name'] = path.basename(filePath, path.extname(filePath));
 
-    // 分析难度等级：从多星到少星匹配，★★★★★ 必须先于 ★★★★ 判断（子串关系）
     const content = doc.pageContent;
-    const difficultyLevels: [string, string][] = [
-      ['★★★★★', '非常困难'],
-      ['★★★★', '困难'],
-      ['★★★', '中等'],
-      ['★★', '简单'],
-      ['★', '容易'],
-    ];
     doc.metadata['difficulty'] = '未知';
-    for (const [stars, label] of difficultyLevels) {
+    for (const [stars, label] of DIFFICULTY_LEVELS) {
       if (content.includes(stars)) {
         doc.metadata['difficulty'] = label;
         break;
@@ -209,6 +210,39 @@ export class DataPreparationModule {
     }
 
     return parent_docs;
+  }
+
+  /** 知识库统计信息 */
+  getStatistics(): {
+    total_documents: number;
+    total_chunks: number;
+    categories: Record<string, number>;
+    difficulties: Record<string, number>;
+  } {
+    const categories: Record<string, number> = {};
+    const difficulties: Record<string, number> = {};
+    for (const doc of this.documents) {
+      const category = (doc.metadata['category'] as string) ?? '其他';
+      const difficulty = (doc.metadata['difficulty'] as string) ?? '未知';
+      categories[category] = (categories[category] ?? 0) + 1;
+      difficulties[difficulty] = (difficulties[difficulty] ?? 0) + 1;
+    }
+    return {
+      total_documents: this.documents.length,
+      total_chunks: this.chunks.length,
+      categories,
+      difficulties,
+    };
+  }
+
+  /** 支持的菜品分类关键词 */
+  static getSupportedCategories(): string[] {
+    return Object.values(CATEGORY_MAPPING);
+  }
+
+  /** 支持的难度关键词 */
+  static getSupportedDifficulties(): string[] {
+    return DIFFICULTY_LEVELS.map(([, label]) => label);
   }
 
   markdownHeaderSplit(documents: Document[] = this.documents): Document[] {

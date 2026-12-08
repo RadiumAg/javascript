@@ -73,15 +73,15 @@ export class IndexConstructionModule {
     );
   }
 
-  /** 从磁盘还原索引 */
-  async loadIndex(): Promise<MemoryVectorStore> {
+  /** 从磁盘还原索引；索引文件不存在时返回 null（对应 Python 的 None） */
+  async loadIndex(): Promise<MemoryVectorStore | null> {
     if (!this.embeddings) {
       throw new Error('请先初始化嵌入模型');
     }
 
     const indexFile = path.join(this.index_save_path, 'index.json');
     if (!fs.existsSync(indexFile)) {
-      throw new Error(`索引文件不存在: ${indexFile}`);
+      return null;
     }
 
     const payload = JSON.parse(

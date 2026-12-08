@@ -1,6 +1,10 @@
+import fs from 'fs';
+import readline from 'readline/promises';
+import { pathToFileURL } from 'url';
 import { DataPreparationModule } from './dataPreparation';
 import { IndexConstructionModule } from './indexConstruction';
 import { RetrievalOptimizationModule } from './retrievalOptimization';
+import { DEFAULT_CONFIG, type RAGConfig } from './config';
 import type { Document } from 'langchain/document';
 import { ChatPromptTemplate, PromptTemplate } from '@langchain/core/prompts';
 import {
@@ -20,7 +24,7 @@ const DEFAULT_MAX_TOKENS = 2048;
  *
  * @class GenerationIntegrationModule
  */
-class GenerationIntegrationModule {
+export class GenerationIntegrationModule {
   model_name: string;
   temperature: number;
   max_tokens: number;
@@ -356,4 +360,369 @@ class GenerationIntegrationModule {
     // Python 是 str.join(list)，JS 反过来是 list.join(str)
     return divider + context_parts.join(divider);
   }
+}
+
+/**
+ * 食谱RAG系统主类
+ */
+export class RecipeRAGSystem {
+  config: RAGConfig;
+  data_module: DataPreparationModule | null = null;
+  index_module: IndexConstructionModule | null = null;
+  retrieval_module: RetrievalOptimizationModule | null = null;
+  generation_module: GenerationIntegrationModule | null = null;
+
+  constructor(config: RAGConfig = DEFAULT_CONFIG) {
+    this.config = config;
+
+    // 检查数据路径
+    if (!fs.existsSync(this.config.data_path)) {
+      throw new Error(`数据路径不存在: ${this.config.data_path}`);
+    }
+
+    // 检查API密钥（教程用 MOONSHOT_API_KEY，这里复用 util.ts 的 DASHSCOPE）
+    if (!process.env.DASHSCOPE_API_KEY) {
+      throw new Error('请设置 DASHSCOPE_API_KEY 环境变量');
+    }
+  }
+
+  /** 初始化所有模块 */
+  initializeSystem(): void {
+    console.log('🚀 正在初始化RAG系统...');
+
+    // 1. 初始化数据准备模块
+    console.log('初始化数据准备模块...');
+    this.data_module = new DataPreparationModule(
+      this.config.data_path,
+      [],
+      [],
+      {},
+    );
+
+    // 2. 初始化索引构建模块
+    console.log('初始化索引构建模块...');
+    this.index_module = new IndexConstructionModule(
+      this.config.embedding_model,
+      this.config.index_save_path,
+    );
+
+    // 3. 初始化生成集成模块
+    console.log('🤖 初始化生成集成模块...');
+    this.generation_module = new GenerationIntegrationModule(
+      this.config.llm_model,
+      this.config.temperature,
+      this.config.max_tokens,
+    );
+
+    console.log('✅ 系统初始化完成！');
+  }
+
+  /** 构建知识库 */
+  async buildKnowledgeBase(): Promise<void> {
+    console.log('\n正在构建知识库...');
+    const data = this.data_module!;
+    const index = this.index_module!;
+
+    // 1. 尝试加载已保存的索引
+    let vectorstore = await index.loadIndex();
+    let chunks: Document[];
+
+    if (vectorstore !== null) {
+      console.log('✅ 成功加载已保存的向量索引！');
+      // 仍需要加载文档和分块用于检索模块
+      console.log('加载食谱文档...');
+      data.loadDocuments();
+      console.log('进行文本分块...');
+      chunks = data.chunkDocuments();
+    } else {
+      console.log('未找到已保存的索引，开始构建新索引...');
+
+      // 2. 加载文档
+      console.log('加载食谱文档...');
+      data.loadDocuments();
+
+      // 3. 文本分块
+      console.log('进行文本分块...');
+      chunks = data.chunkDocuments();
+
+      // 4. 构建向量索引
+      console.log('构建向量索引...');
+      vectorstore = await index.buildIndex(chunks);
+
+      // 5. 保存索引
+      console.log('保存向量索引...');
+      await index.saveIndex();
+    }
+
+    // 6. 初始化检索优化模块
+    console.log('初始化检索优化...');
+    this.retrieval_module = new RetrievalOptimizationModule(vectorstore, chunks);
+
+    // 7. 显示统计信息
+    const stats = data.getStatistics();
+    console.log(`\n📊 知识库统计:`);
+    console.log(`   文档总数: ${stats.total_documents}`);
+    console.log(`   文本块数: ${stats.total_chunks}`);
+    console.log(`   菜品分类: ${Object.keys(stats.categories)}`);
+    console.log(`   难度分布:`, stats.difficulties);
+
+    console.log('✅ 知识库构建完成！');
+  }
+
+  /** 回答用户问题 */
+  async askQuestion(
+    question: string,
+    stream: boolean = false,
+  ): Promise<string | AsyncGenerator<string>> {
+    const data = this.data_module;
+    const retrieval = this.retrieval_module;
+    const generation = this.generation_module;
+    if (!retrieval || !generation || !data) {
+      throw new Error('请先构建知识库');
+    }
+
+    console.log(`\n❓ 用户问题: ${question}`);
+
+    // 1. 查询路由
+    const route_type = await generation.queryRouter(question);
+    console.log(`🎯 查询类型: ${route_type}`);
+
+    // 2. 智能查询重写（根据路由类型）
+    let rewritten_query: string;
+    if (route_type === 'list') {
+      // 列表查询保持原查询
+      rewritten_query = question;
+      console.log(`📝 列表查询保持原样: ${question}`);
+    } else {
+      // 详细查询和一般查询使用智能重写
+      console.log('🤖 智能分析查询...');
+      rewritten_query = await generation.queryRewrite(question);
+    }
+
+    // 3. 检索相关子块（自动应用元数据过滤）
+    console.log('🔍 检索相关文档...');
+    const filters = this._extractFiltersFromQuery(question);
+    let relevant_chunks: Document[];
+    if (Object.keys(filters).length > 0) {
+      console.log(`应用过滤条件:`, filters);
+      relevant_chunks = await retrieval.metadataFilteredSearch(
+        rewritten_query,
+        filters,
+        this.config.top_k,
+      );
+    } else {
+      relevant_chunks = await retrieval.hybridSearch(
+        rewritten_query,
+        this.config.top_k,
+      );
+    }
+
+    // 显示检索到的子块信息
+    if (relevant_chunks.length > 0) {
+      const chunk_info: string[] = [];
+      for (const chunk of relevant_chunks) {
+        const dish_name = (chunk.metadata['dish_name'] as string) ?? '未知菜品';
+        // 尝试从内容中提取章节标题
+        const content_preview = chunk.pageContent.slice(0, 100).trim();
+        if (content_preview.startsWith('#')) {
+          // 如果是标题开头，提取标题（仅取第一行）
+          const title_end = content_preview.includes('\n')
+            ? content_preview.indexOf('\n')
+            : content_preview.length;
+          const section_title = content_preview
+            .slice(0, title_end)
+            .replaceAll('#', '')
+            .trim();
+          chunk_info.push(`${dish_name}(${section_title})`);
+        } else {
+          chunk_info.push(`${dish_name}(内容片段)`);
+        }
+      }
+
+      console.log(
+        `找到 ${relevant_chunks.length} 个相关文档块: ${chunk_info.join(', ')}`,
+      );
+    } else {
+      console.log(`找到 ${relevant_chunks.length} 个相关文档块`);
+    }
+
+    // 4. 检查是否找到相关内容
+    if (relevant_chunks.length === 0) {
+      return '抱歉，没有找到相关的食谱信息。请尝试其他菜品名称或关键词。';
+    }
+
+    // 5. 根据路由类型选择回答方式
+    if (route_type === 'list') {
+      // 列表查询：直接返回菜品名称列表
+      console.log('📋 生成菜品列表...');
+      const relevant_docs = data.getParentDocuments(relevant_chunks);
+
+      // 显示找到的文档名称
+      const doc_names: string[] = [];
+      for (const doc of relevant_docs) {
+        doc_names.push((doc.metadata['dish_name'] as string) ?? '未知菜品');
+      }
+
+      if (doc_names.length > 0) {
+        console.log(`找到文档: ${doc_names.join(', ')}`);
+      }
+
+      return generation.generateListAnswer(question, relevant_docs);
+    } else {
+      // 详细查询：获取完整文档并生成详细回答
+      console.log('获取完整文档...');
+      const relevant_docs = data.getParentDocuments(relevant_chunks);
+
+      // 显示找到的文档名称
+      const doc_names: string[] = [];
+      for (const doc of relevant_docs) {
+        doc_names.push((doc.metadata['dish_name'] as string) ?? '未知菜品');
+      }
+
+      if (doc_names.length > 0) {
+        console.log(`找到文档: ${doc_names.join(', ')}`);
+      } else {
+        console.log(`对应 ${relevant_docs.length} 个完整文档`);
+      }
+
+      console.log('✍️ 生成详细回答...');
+
+      // 根据路由类型自动选择回答模式
+      if (route_type === 'detail') {
+        // 详细查询使用分步指导模式
+        if (stream) {
+          return generation.generateStepByStepAnswerStream(
+            question,
+            relevant_docs,
+          );
+        } else {
+          return await generation.generateStepByStepAnswer(
+            question,
+            relevant_docs,
+          );
+        }
+      } else {
+        // 一般查询使用基础回答模式
+        if (stream) {
+          return generation.generateBasicAnswerStream(question, relevant_docs);
+        } else {
+          return await generation.generateBasicAnswer(question, relevant_docs);
+        }
+      }
+    }
+  }
+
+  /** 从用户问题中提取元数据过滤条件 */
+  private _extractFiltersFromQuery(query: string): Record<string, string> {
+    const filters: Record<string, string> = {};
+    // 分类关键词
+    const category_keywords = DataPreparationModule.getSupportedCategories();
+    for (const cat of category_keywords) {
+      if (query.includes(cat)) {
+        filters['category'] = cat;
+        break;
+      }
+    }
+
+    // 难度关键词
+    const difficulty_keywords = DataPreparationModule.getSupportedDifficulties();
+    for (const diff of [...difficulty_keywords].sort(
+      (a, b) => b.length - a.length,
+    )) {
+      if (query.includes(diff)) {
+        filters['difficulty'] = diff;
+        break;
+      }
+    }
+
+    return filters;
+  }
+
+  /** 运行交互式问答 */
+  async runInteractive(): Promise<void> {
+    console.log('='.repeat(60));
+    console.log('🍽️  尝尝咸淡RAG系统 - 交互式问答  🍽️');
+    console.log('='.repeat(60));
+    console.log("💡 解决您的选择困难症，告别'今天吃什么'的世纪难题！");
+
+    // 初始化系统
+    this.initializeSystem();
+
+    // 构建知识库
+    await this.buildKnowledgeBase();
+
+    console.log("\n交互式问答 (输入'退出'结束):");
+
+    const rl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout,
+      terminal: false,
+    });
+    // 异步迭代器逐行取输入：两次读取之间暂停 stdin，
+    // 管道一次性灌入多行时不会丢行（等价 Python input()）
+    const lines = rl[Symbol.asyncIterator]();
+    const ask = async (prompt: string): Promise<string | null> => {
+      process.stdout.write(prompt);
+      const { value, done } = await lines.next();
+      return done ? null : value;
+    };
+    // Ctrl+C 关闭 readline，迭代器随之结束
+    process.once('SIGINT', () => rl.close());
+
+    while (true) {
+      try {
+        const input_line = await ask('\n您的问题: ');
+        if (input_line === null) break;
+        const user_input = input_line.trim();
+        if (['退出', 'quit', 'exit', ''].includes(user_input.toLowerCase())) {
+          break;
+        }
+
+        // 询问是否使用流式输出
+        const stream_choice = (
+          (await ask('是否使用流式输出? (y/n, 默认y): ')) ?? ''
+        )
+          .trim()
+          .toLowerCase();
+        const use_stream = stream_choice !== 'n';
+
+        console.log('\n回答:');
+        const answer = await this.askQuestion(user_input, use_stream);
+        if (typeof answer === 'string') {
+          // 普通输出
+          console.log(`${answer}\n`);
+        } else {
+          // 流式输出
+          for await (const chunk of answer) {
+            process.stdout.write(chunk);
+          }
+          process.stdout.write('\n\n');
+        }
+      } catch (e) {
+        console.log(`处理问题时出错: ${(e as Error).message}`);
+      }
+    }
+
+    rl.close();
+    console.log('\n感谢使用尝尝咸淡RAG系统！');
+  }
+}
+
+/** 主函数 */
+async function main(): Promise<void> {
+  try {
+    // 创建RAG系统
+    const rag_system = new RecipeRAGSystem();
+
+    // 运行交互式问答
+    await rag_system.runInteractive();
+  } catch (e) {
+    console.error(`系统运行出错: ${(e as Error).message}`);
+    console.log(`系统错误: ${(e as Error).message}`);
+  }
+}
+
+// 等价于 Python 的 if __name__ == '__main__'
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
 }
