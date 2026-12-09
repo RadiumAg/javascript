@@ -1,6 +1,16 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
+import { Chroma } from '@langchain/community/vectorstores/chroma';
+import { embeddingsModel } from './util';
+import {
+  CHUNK_OVERLOAP,
+  CHUNK_SIZE,
+  COLLECTION_NAME,
+  MAX_SPLIT_CHAR_NUMBER,
+  SEPARATORS,
+} from './config-data';
+import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 
 const MD5_DIR = './md5';
 
@@ -24,7 +34,30 @@ export function getStringMd5(data: string): string {
 }
 
 class KnowledgeBaseService {
-  chorma = null;
-  spliter = null;
-  constructor() {}
+  public chorma: Chroma;
+  public spliter: RecursiveCharacterTextSplitter;
+
+  constructor() {
+    this.chorma = new Chroma(embeddingsModel, {
+      collectionName: COLLECTION_NAME,
+      url: 'http://localhost:8000',
+    });
+
+    this.spliter = new RecursiveCharacterTextSplitter({
+      chunkSize: CHUNK_SIZE,
+      chunkOverlap: CHUNK_OVERLOAP,
+      separators: SEPARATORS,
+    });
+  }
+
+  uploadByStr(data: string, fileName: string) {
+    const md5_hex = getStringMd5(data);
+    if (checkMd5(md5_hex, fileName)) {
+      return '【跳过】内容已经存在知识库中';
+    }
+
+    if (data.length > MAX_SPLIT_CHAR_NUMBER) {
+    } else {
+    }
+  }
 }
