@@ -57,6 +57,7 @@ class KnowledgeBaseService {
     }
 
     if (data.length > MAX_SPLIT_CHAR_NUMBER) {
+      const knowledgeChunks = this.spliter.splitText(data);
     } else {
     }
   }
