@@ -1,9 +1,10 @@
 import http from 'node:http';
-import Redis from 'ioredis';
 import { RedisLock } from './lock.js';
+import { createRedisClient } from './redis-client.js';
 
 const PORT = Number(process.env.PORT || 3002);
-const redis = new Redis({ host: '127.0.0.1', port: 6379 });
+const redis = createRedisClient();
+redis.on('error', () => {});
 const lock = new RedisLock(redis);
 
 const stockKey = (product) => `stock:${product}`;

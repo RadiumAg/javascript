@@ -28,3 +28,8 @@
 25:S 10 Dec 2026 15:18:01.120 * Trying a partial resynchronization (request 7c96d09e4aae34e5a41d578d292a4a20099d2fbc:3504).
 25:S 10 Dec 2026 15:18:01.120 * Successful partial resynchronization with master.
 25:S 10 Dec 2026 15:18:01.121 * MASTER <-> REPLICA sync: Master accepted a Partial Resynchronization.
+25:S 10 Dec 2026 15:22:59.056 * 100 changes in 300 seconds. Saving...
+25:S 10 Dec 2026 15:22:59.057 * Background saving started by pid 59
+59:C 10 Dec 2026 15:22:59.059 * DB saved on disk
+59:C 10 Dec 2026 15:22:59.059 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+25:S 10 Dec 2026 15:22:59.158 * Background saving terminated with success

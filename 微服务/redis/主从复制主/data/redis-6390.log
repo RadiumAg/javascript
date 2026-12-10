@@ -41,3 +41,8 @@
 9:M 10 Dec 2026 15:18:04.262 * Background RDB transfer terminated with success
 9:M 10 Dec 2026 15:18:04.263 * Streamed RDB transfer with replica 127.0.0.1:6391 succeeded (socket). Waiting for REPLCONF ACK from replica to enable streaming
 9:M 10 Dec 2026 15:18:04.263 * Synchronization with replica 127.0.0.1:6391 succeeded
+9:M 10 Dec 2026 15:22:59.071 * 100 changes in 300 seconds. Saving...
+9:M 10 Dec 2026 15:22:59.072 * Background saving started by pid 60
+60:C 10 Dec 2026 15:22:59.075 * DB saved on disk
+60:C 10 Dec 2026 15:22:59.075 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+9:M 10 Dec 2026 15:22:59.175 * Background saving terminated with success
