@@ -1,0 +1,33 @@
+12:C 10 Dec 2026 15:17:58.461 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+12:C 10 Dec 2026 15:17:58.462 * Redis version=7.4.8, bits=64, commit=00000000, modified=0, pid=12, just started
+12:C 10 Dec 2026 15:17:58.462 * Configuration loaded
+12:S 10 Dec 2026 15:17:58.463 * monotonic clock: POSIX clock_gettime
+12:S 10 Dec 2026 15:17:58.465 * Running mode=standalone, port=6391.
+12:S 10 Dec 2026 15:17:58.465 * Server initialized
+12:S 10 Dec 2026 15:17:58.466 * Ready to accept connections tcp
+12:S 10 Dec 2026 15:17:58.466 * Connecting to MASTER 127.0.0.1:6390
+12:S 10 Dec 2026 15:17:58.467 * MASTER <-> REPLICA sync started
+12:S 10 Dec 2026 15:17:58.467 * Non blocking connect for SYNC fired the event.
+12:S 10 Dec 2026 15:17:58.468 * Master replied to PING, replication can continue...
+12:S 10 Dec 2026 15:17:58.469 * Partial resynchronization not possible (no cached master)
+12:S 10 Dec 2026 15:17:58.473 * Full resync from master: 7c96d09e4aae34e5a41d578d292a4a20099d2fbc:0
+12:S 10 Dec 2026 15:17:58.474 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+12:S 10 Dec 2026 15:17:58.474 * MASTER <-> REPLICA sync: Flushing old data
+12:S 10 Dec 2026 15:17:58.475 * MASTER <-> REPLICA sync: Loading DB in memory
+12:S 10 Dec 2026 15:17:58.476 * Loading RDB produced by version 7.4.8
+12:S 10 Dec 2026 15:17:58.477 * RDB age 0 seconds
+12:S 10 Dec 2026 15:17:58.477 * RDB memory usage when created 1.02 Mb
+12:S 10 Dec 2026 15:17:58.477 * Done loading RDB, keys loaded: 0, keys expired: 0.
+12:S 10 Dec 2026 15:17:58.478 * MASTER <-> REPLICA sync: Finished with success
+12:S 10 Dec 2026 15:18:01.116 * Connection with master lost.
+12:S 10 Dec 2026 15:18:01.117 * Caching the disconnected master state.
+12:S 10 Dec 2026 15:18:01.117 * Reconnecting to MASTER 127.0.0.1:6390
+12:S 10 Dec 2026 15:18:01.118 * MASTER <-> REPLICA sync started
+12:S 10 Dec 2026 15:18:01.118 * Non blocking connect for SYNC fired the event.
+12:S 10 Dec 2026 15:18:01.119 * Master replied to PING, replication can continue...
+12:S 10 Dec 2026 15:18:01.119 * Trying a partial resynchronization (request 7c96d09e4aae34e5a41d578d292a4a20099d2fbc:3504).
+12:S 10 Dec 2026 15:18:01.120 * Successful partial resynchronization with master.
+12:S 10 Dec 2026 15:18:01.120 * MASTER <-> REPLICA sync: Master accepted a Partial Resynchronization.
+12:S 10 Dec 2026 15:18:03.680 * User requested shutdown...
+12:S 10 Dec 2026 15:18:03.681 * Removing the pid file.
+12:S 10 Dec 2026 15:18:03.681 # Redis is now ready to exit, bye bye...

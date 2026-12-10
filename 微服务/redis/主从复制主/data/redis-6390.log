@@ -1,0 +1,43 @@
+9:C 10 Dec 2026 15:17:58.455 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+9:C 10 Dec 2026 15:17:58.455 * Redis version=7.4.8, bits=64, commit=00000000, modified=0, pid=9, just started
+9:C 10 Dec 2026 15:17:58.456 * Configuration loaded
+9:M 10 Dec 2026 15:17:58.458 * monotonic clock: POSIX clock_gettime
+9:M 10 Dec 2026 15:17:58.461 * Running mode=standalone, port=6390.
+9:M 10 Dec 2026 15:17:58.462 * Server initialized
+9:M 10 Dec 2026 15:17:58.463 * Ready to accept connections tcp
+9:M 10 Dec 2026 15:17:58.470 * Replica 127.0.0.1:6391 asks for synchronization
+9:M 10 Dec 2026 15:17:58.470 * Full resync requested by replica 127.0.0.1:6391
+9:M 10 Dec 2026 15:17:58.471 * Replication backlog created, my new replication IDs are '7c96d09e4aae34e5a41d578d292a4a20099d2fbc' and '0000000000000000000000000000000000000000'
+9:M 10 Dec 2026 15:17:58.471 * Starting BGSAVE for SYNC with target: replicas sockets
+9:M 10 Dec 2026 15:17:58.473 * Background RDB transfer started by pid 31
+31:C 10 Dec 2026 15:17:58.473 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+9:M 10 Dec 2026 15:17:58.474 * Diskless rdb transfer, done reading from pipe, 1 replicas still up.
+9:M 10 Dec 2026 15:17:58.475 * Replica 127.0.0.1:6392 asks for synchronization
+9:M 10 Dec 2026 15:17:58.475 * Full resync requested by replica 127.0.0.1:6392
+9:M 10 Dec 2026 15:17:58.476 * Current BGSAVE has socket target. Waiting for next BGSAVE for SYNC
+9:M 10 Dec 2026 15:17:58.479 * Background RDB transfer terminated with success
+9:M 10 Dec 2026 15:17:58.479 * Streamed RDB transfer with replica 127.0.0.1:6391 succeeded (socket). Waiting for REPLCONF ACK from replica to enable streaming
+9:M 10 Dec 2026 15:17:58.479 * Synchronization with replica 127.0.0.1:6391 succeeded
+9:M 10 Dec 2026 15:17:58.479 * Starting BGSAVE for SYNC with target: replicas sockets
+9:M 10 Dec 2026 15:17:58.480 * Background RDB transfer started by pid 32
+32:C 10 Dec 2026 15:17:58.480 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+9:M 10 Dec 2026 15:17:58.481 * Diskless rdb transfer, done reading from pipe, 1 replicas still up.
+9:M 10 Dec 2026 15:17:58.483 * Background RDB transfer terminated with success
+9:M 10 Dec 2026 15:17:58.483 * Streamed RDB transfer with replica 127.0.0.1:6392 succeeded (socket). Waiting for REPLCONF ACK from replica to enable streaming
+9:M 10 Dec 2026 15:17:58.484 * Synchronization with replica 127.0.0.1:6392 succeeded
+9:M 10 Dec 2026 15:18:01.115 * Connection with replica 127.0.0.1:6391 lost.
+9:M 10 Dec 2026 15:18:01.116 * Connection with replica 127.0.0.1:6392 lost.
+9:M 10 Dec 2026 15:18:01.119 * Replica 127.0.0.1:6391 asks for synchronization
+9:M 10 Dec 2026 15:18:01.120 * Partial resynchronization request from 127.0.0.1:6391 accepted. Sending 0 bytes of backlog starting from offset 3504.
+9:M 10 Dec 2026 15:18:01.120 * Replica 127.0.0.1:6392 asks for synchronization
+9:M 10 Dec 2026 15:18:01.120 * Partial resynchronization request from 127.0.0.1:6392 accepted. Sending 0 bytes of backlog starting from offset 3504.
+9:M 10 Dec 2026 15:18:03.683 * Connection with replica 127.0.0.1:6391 lost.
+9:M 10 Dec 2026 15:18:04.256 * Replica 127.0.0.1:6391 asks for synchronization
+9:M 10 Dec 2026 15:18:04.257 * Full resync requested by replica 127.0.0.1:6391
+9:M 10 Dec 2026 15:18:04.257 * Starting BGSAVE for SYNC with target: replicas sockets
+9:M 10 Dec 2026 15:18:04.257 * Background RDB transfer started by pid 58
+58:C 10 Dec 2026 15:18:04.258 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+9:M 10 Dec 2026 15:18:04.258 * Diskless rdb transfer, done reading from pipe, 1 replicas still up.
+9:M 10 Dec 2026 15:18:04.262 * Background RDB transfer terminated with success
+9:M 10 Dec 2026 15:18:04.263 * Streamed RDB transfer with replica 127.0.0.1:6391 succeeded (socket). Waiting for REPLCONF ACK from replica to enable streaming
+9:M 10 Dec 2026 15:18:04.263 * Synchronization with replica 127.0.0.1:6391 succeeded

@@ -1,0 +1,13 @@
+name: redis-replication
+
+services:
+  replication:
+    image: redis:7-alpine
+    container_name: redis-replication
+    ports:
+      - "6390:6390"
+      - "6391:6391"
+      - "6392:6392"
+    volumes:
+      - .:/cluster
+    entrypoint: ["/bin/sh", "/cluster/entrypoint.sh"]

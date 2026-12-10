@@ -1,0 +1,12 @@
+{
+  "name": "redis-replication-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-demo.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.1"
+  }
+}

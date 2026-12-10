@@ -1,0 +1,21 @@
+52:C 10 Dec 2026 15:18:04.249 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+52:C 10 Dec 2026 15:18:04.250 * Redis version=7.4.8, bits=64, commit=00000000, modified=0, pid=52, just started
+52:C 10 Dec 2026 15:18:04.250 * Configuration loaded
+52:S 10 Dec 2026 15:18:04.251 * monotonic clock: POSIX clock_gettime
+52:S 10 Dec 2026 15:18:04.253 * Running mode=standalone, port=6391.
+52:S 10 Dec 2026 15:18:04.254 * Server initialized
+52:S 10 Dec 2026 15:18:04.254 * Ready to accept connections tcp
+52:S 10 Dec 2026 15:18:04.255 * Connecting to MASTER 127.0.0.1:6390
+52:S 10 Dec 2026 15:18:04.255 * MASTER <-> REPLICA sync started
+52:S 10 Dec 2026 15:18:04.256 * Non blocking connect for SYNC fired the event.
+52:S 10 Dec 2026 15:18:04.256 * Master replied to PING, replication can continue...
+52:S 10 Dec 2026 15:18:04.256 * Partial resynchronization not possible (no cached master)
+52:S 10 Dec 2026 15:18:04.257 * Full resync from master: 7c96d09e4aae34e5a41d578d292a4a20099d2fbc:3503
+52:S 10 Dec 2026 15:18:04.258 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+52:S 10 Dec 2026 15:18:04.259 * MASTER <-> REPLICA sync: Flushing old data
+52:S 10 Dec 2026 15:18:04.260 * MASTER <-> REPLICA sync: Loading DB in memory
+52:S 10 Dec 2026 15:18:04.261 * Loading RDB produced by version 7.4.8
+52:S 10 Dec 2026 15:18:04.261 * RDB age 0 seconds
+52:S 10 Dec 2026 15:18:04.262 * RDB memory usage when created 1.21 Mb
+52:S 10 Dec 2026 15:18:04.262 * Done loading RDB, keys loaded: 100, keys expired: 0.
+52:S 10 Dec 2026 15:18:04.262 * MASTER <-> REPLICA sync: Finished with success
