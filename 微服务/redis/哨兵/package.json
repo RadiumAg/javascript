@@ -1,0 +1,13 @@
+{
+  "name": "redis-sentinel-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "client": "node src/client.js",
+    "failover": "node scripts/failover.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.1"
+  }
+}

@@ -1,0 +1,16 @@
+name: redis-sentinel
+
+services:
+  cluster:
+    image: redis:7-alpine
+    container_name: redis-sentinel
+    ports:
+      - "6380:6380"
+      - "6381:6381"
+      - "6382:6382"
+      - "26379:26379"
+      - "26380:26380"
+      - "26381:26381"
+    volumes:
+      - .:/cluster
+    entrypoint: ["/bin/sh", "/cluster/entrypoint.sh"]

@@ -35,5 +35,6 @@
     "**/.git/objects/**": true,
     "**/.git/subtree-cache/**": true,
     "**/node_modules/*/**": true
-  }
+  },
+  "js/ts.tsdk.path": "node_modules/typescript"
 }
