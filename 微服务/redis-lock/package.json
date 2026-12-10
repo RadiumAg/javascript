@@ -1,0 +1,13 @@
+{
+  "name": "redis-lock",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "bench": "node scripts/bench.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.1"
+  }
+}
