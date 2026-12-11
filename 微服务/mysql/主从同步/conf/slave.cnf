@@ -1,0 +1,14 @@
+[mysqld]
+server-id                       = 2
+log_bin                         = mysql-bin
+binlog_format                   = ROW
+gtid_mode                       = ON
+enforce_gtid_consistency        = ON
+log_replica_updates             = ON
+relay_log                       = relay-bin
+skip-name-resolve
+
+# 注意：不要把 read_only / super_read_only 写在配置文件里。
+# 官方镜像 entrypoint 会先起一个临时服务器做初始化（设 root 密码等），
+# 全局 super_read_only 会让那些语句报 ERROR 1290，容器直接启动失败。
+# 只读由 setup-replication.sh 在复制建好之后运行时开启。

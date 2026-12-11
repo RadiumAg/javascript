@@ -1,0 +1,51 @@
+name: mysql-replication
+
+services:
+  mysql-master:
+    image: mysql:8
+    container_name: mysql-master
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: app_db
+    ports:
+      - "33060:3306"
+    volumes:
+      - ./conf/master.cnf:/etc/mysql/conf.d/zz-master.cnf:ro
+      - ./init/master-init.sql:/docker-entrypoint-initdb.d/01-master-init.sql:ro
+      - master-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-prootpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - repl
+
+  mysql-slave:
+    image: mysql:8
+    container_name: mysql-slave
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "33061:3306"
+    volumes:
+      - ./conf/slave.cnf:/etc/mysql/conf.d/zz-slave.cnf:ro
+      - slave-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-prootpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      mysql-master:
+        condition: service_healthy
+    networks:
+      - repl
+
+volumes:
+  master-data:
+  slave-data:
+
+networks:
+  repl:
+    driver: bridge

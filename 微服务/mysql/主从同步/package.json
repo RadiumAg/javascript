@@ -1,0 +1,16 @@
+{
+  "name": "mysql-repl-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MySQL 主从同步实验的可视化操作工具",
+  "scripts": {
+    "status": "node repl.js status",
+    "sync": "node repl.js sync",
+    "watch": "node repl.js watch",
+    "topology": "node repl.js topology"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}
