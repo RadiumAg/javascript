@@ -3,13 +3,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Chroma } from '@langchain/community/vectorstores/chroma';
 import { embeddingsModel } from './util';
-import {
-  CHUNK_OVERLOAP,
-  CHUNK_SIZE,
-  COLLECTION_NAME,
-  MAX_SPLIT_CHAR_NUMBER,
-  SEPARATORS,
-} from './config-data';
+import CONFIG from './config-data';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 
 const MD5_DIR = './md5';
@@ -39,14 +33,14 @@ class KnowledgeBaseService {
 
   constructor() {
     this.chorma = new Chroma(embeddingsModel, {
-      collectionName: COLLECTION_NAME,
+      collectionName: CONFIG.COLLECTION_NAME,
       url: 'http://localhost:8000',
     });
 
     this.spliter = new RecursiveCharacterTextSplitter({
-      chunkSize: CHUNK_SIZE,
-      chunkOverlap: CHUNK_OVERLOAP,
-      separators: SEPARATORS,
+      chunkSize: CONFIG.CHUNK_SIZE,
+      chunkOverlap: CONFIG.CHUNK_OVERLOAP,
+      separators: CONFIG.SEPARATORS,
     });
   }
 
@@ -58,7 +52,7 @@ class KnowledgeBaseService {
       return '【跳过】内容已经存在知识库中';
     }
 
-    if (data.length > MAX_SPLIT_CHAR_NUMBER) {
+    if (data.length > CONFIG.MAX_SPLIT_CHAR_NUMBER) {
       knowledgeChunks = await this.spliter.splitText(data);
     } else {
       knowledgeChunks = [data];
