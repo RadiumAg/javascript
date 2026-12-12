@@ -50,15 +50,30 @@ class KnowledgeBaseService {
     });
   }
 
-  uploadByStr(data: string, fileName: string) {
+  async uploadByStr(data: string, fileName: string) {
     const md5_hex = getStringMd5(data);
+    let knowledgeChunks: string[] = [];
+
     if (checkMd5(md5_hex, fileName)) {
       return '【跳过】内容已经存在知识库中';
     }
 
     if (data.length > MAX_SPLIT_CHAR_NUMBER) {
-      const knowledgeChunks = this.spliter.splitText(data);
+      knowledgeChunks = await this.spliter.splitText(data);
     } else {
+      knowledgeChunks = [data];
     }
+
+    const metadata = { fileName };
+    const documents = knowledgeChunks.map((chunk) => ({
+      pageContent: chunk,
+      metadata,
+    }));
+
+    await this.chorma.addDocuments(documents);
+    saveMd5(md5_hex, fileName);
+    return '[成功]内容已经成功上传载入向量库';
   }
 }
+
+export const knowledgeBaseService = new KnowledgeBaseService();
