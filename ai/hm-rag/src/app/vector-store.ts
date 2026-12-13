@@ -1,13 +1,10 @@
 import CONFIG from '@/config-data';
 import { embeddingsModel } from '@/util';
 import { Chroma } from '@langchain/community/vectorstores/chroma';
-import { EmbeddingDistance } from 'langchain/smith';
 
 class VectorStoreServices {
-  embeding: EmbeddingDistance;
   vectorStore;
-  constructor(embeding: EmbeddingDistance) {
-    this.embeding = embeding;
+  constructor() {
     this.vectorStore = new Chroma(embeddingsModel, {
       collectionName: CONFIG.COLLECTION_NAME,
     });
@@ -19,3 +16,5 @@ class VectorStoreServices {
     });
   }
 }
+
+export const vectoreStoreServices = new VectorStoreServices();
