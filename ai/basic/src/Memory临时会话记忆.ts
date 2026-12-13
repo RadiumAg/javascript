@@ -21,6 +21,10 @@ export async function run() {
       chat_history: (x: { input: string; chat_history?: BaseMessage[] }) =>
         x.chat_history ?? [],
     },
+    (ctx) => {
+      console.log(ctx);
+      return ctx;
+    },
     prompt,
     chatModel,
     strParser,
