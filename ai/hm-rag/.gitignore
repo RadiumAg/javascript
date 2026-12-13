@@ -20,6 +20,9 @@ next-env.d.ts
 # runtime state（上传去重记录，随运行生成）
 md5/
 
+# 会话历史文件，随运行生成
+chat_history/
+
 # misc
 .DS_Store
 *.pem
