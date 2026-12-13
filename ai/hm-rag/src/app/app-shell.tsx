@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Layout, Menu, Typography } from 'antd';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Layout.Header
@@ -29,7 +32,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         />
       </Layout.Header>
       <Layout.Content>
-        <main className="container">{children}</main>
+        <main className={pathname === '/chat' ? 'container container-wide' : 'container'}>
+          {children}
+        </main>
       </Layout.Content>
     </Layout>
   );

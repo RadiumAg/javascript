@@ -9,3 +9,8 @@ body {
   margin: 40px auto;
   padding: 0 24px;
 }
+
+/* 对话页有左侧会话栏，需要更宽的容器 */
+.container-wide {
+  max-width: 1280px;
+}
