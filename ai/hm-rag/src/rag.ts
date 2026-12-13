@@ -20,7 +20,7 @@ class RagService {
 
   private vectorService: VectorStoreServices;
 
-  private chain: ReturnType<typeof this.getChain>;
+  chain: ReturnType<typeof this.getChain>;
 
   private promptTemplate: ReturnType<typeof ChatPromptTemplate.fromMessages>;
 
