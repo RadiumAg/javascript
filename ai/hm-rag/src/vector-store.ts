@@ -2,8 +2,8 @@ import CONFIG from '@/config-data';
 import { embeddingsModel } from '@/util';
 import { Chroma } from '@langchain/community/vectorstores/chroma';
 
-class VectorStoreServices {
-  vectorStore;
+export class VectorStoreServices {
+  vectorStore: Chroma;
   constructor() {
     this.vectorStore = new Chroma(embeddingsModel, {
       collectionName: CONFIG.COLLECTION_NAME,
