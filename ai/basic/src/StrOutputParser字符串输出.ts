@@ -7,11 +7,11 @@ export async function run() {
   const prompt = PromptTemplate.fromTemplate(
     '我邻居姓: {lastname}, 刚生了{gender}, 请起名, 仅告知我名字无需其它内容。',
   );
-
+  const parser = new StringOutputParser();
   const chain = RunnableSequence.from([
     prompt,
     chatModel,
-    new StringOutputParser(),
+    parser,
     (ctx) => {
       console.log('ctx', ctx);
     },
