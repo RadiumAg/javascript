@@ -11,7 +11,6 @@ import {
   RunnableSequence,
   RunnableWithMessageHistory,
 } from '@langchain/core/runnables';
-import { formatDocument } from 'langchain/schema/prompt_template';
 import { StringOutputParser } from '@langchain/core/output_parsers';
 import { BaseMessage } from '@langchain/core/messages';
 
