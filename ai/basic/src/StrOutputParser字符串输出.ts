@@ -17,7 +17,7 @@ export async function run() {
     },
   ]);
 
-  const result = await chain.invoke({ lastname: '小明', gender: '女孩' });
+  const result = await chain.invoke({ lastname: '明', gender: '女孩' });
 
   console.log(result);
 }
