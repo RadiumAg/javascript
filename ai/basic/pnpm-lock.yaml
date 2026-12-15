@@ -13,7 +13,7 @@ importers:
         version: 1.0.63(@aws-sdk/credential-provider-node@3.972.100)(@langchain/core@0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67)))(@opentelemetry/api@1.10.0)(@smithy/signature-v4@5.7.5)(cheerio@1.2.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(peggy@5.1.1)(undici@7.30.3)(ws@8.23.1)
       '@langchain/community':
         specifier: ^0.3.47
-        version: 0.3.59(b9d166c0371244242d6b62f007386aaf)
+        version: 0.3.59(a85024869fb9fde94fe6f6075f6a967d)
       '@langchain/core':
         specifier: ^0.3.61
         version: 0.3.80(@opentelemetry/api@1.10.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))
@@ -44,6 +44,9 @@ importers:
       chromadb:
         specifier: ^3.5.0
         version: 3.5.0
+      d3-dsv:
+        specifier: ^2.0.0
+        version: 2.0.0
       dotenv:
         specifier: ^16.5.0
         version: 16.5.0
@@ -1250,6 +1253,10 @@ packages:
     resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
     engines: {node: '>=20'}
 
+  commander@2.0.0:
+    resolution: {integrity: sha512-qebjpyeaA/nJ4w3EO2cV2++/zEkccPnjWogzA2rff+Lk8ILI75vULeTmyd4wPxWdKwtP3J+G39IXVZadh0UHyw==}
+    engines: {node: '>= 0.6.x'}
+
   console-table-printer@2.16.1:
     resolution: {integrity: sha512-Sc9FRJ4O9xKGNrvulNdPfK5SyBcZ6lcaRnDE4AQ/uw6IDtjHhsqyzzqcnMikjyGaiOOF2tNOKoBhbVjRvFy9Lw==}
 
@@ -1259,6 +1266,10 @@ packages:
   css-what@6.1.0:
     resolution: {integrity: sha512-HTUrgRJ7r4dsZKU6GjmpfRK1O76h97Z8MfS1G0FozR+oF2kG6Vfe8JE6zwrkbxigziPHinCJ+gCPjA9EaBDtRw==}
     engines: {node: '>= 6'}
+
+  d3-dsv@2.0.0:
+    resolution: {integrity: sha512-E+Pn8UJYx9mViuIUkoc93gJGGYut6mSDKy2+XaPwccwkRGlR+LO97L2VCCRjQivTwLHkSnAJG7yo00BWY6QM+w==}
+    hasBin: true
 
   dayjs@1.11.23:
     resolution: {integrity: sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==}
@@ -1501,6 +1512,10 @@ packages:
   ibm-cloud-sdk-core@5.9.5:
     resolution: {integrity: sha512-FaHUOeRl3kBZ+vzIx+Tz10e0siOfXsXjxVCNku8lOrD1MReAU4GWeSFbjg5PbJd+GWJWqCuUVwqTjarRIyrdgA==}
     engines: {node: '>=22'}
+
+  iconv-lite@0.4.0:
+    resolution: {integrity: sha512-d7/ePgG4u3EjP5Q1bchwAmXzVi31co1iSzExDL+o2NtdGiLKZLO4LIPtWhfcMSfD37hyKpAEPF5PZFrZXhygCA==}
+    engines: {node: '>=0.8.0'}
 
   iconv-lite@0.6.3:
     resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
@@ -1902,6 +1917,9 @@ packages:
   retry@0.12.0:
     resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
     engines: {node: '>= 4'}
+
+  rw@1.3.3:
+    resolution: {integrity: sha512-PdhdWy89SiZogBLaw42zdeqtRJ//zFd2PgQavcICDUgJT5oW10QCRKbJ6bg4r0/UY2M6BWd5tkxuGFRvCkgfHQ==}
 
   safe-buffer@5.2.1:
     resolution: {integrity: sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==}
@@ -2558,7 +2576,7 @@ snapshots:
       - undici
       - ws
 
-  '@langchain/community@0.3.59(b9d166c0371244242d6b62f007386aaf)':
+  '@langchain/community@0.3.59(a85024869fb9fde94fe6f6075f6a967d)':
     dependencies:
       '@browserbasehq/stagehand': 1.0.1(@playwright/test@1.65.2)(deepmerge@4.3.1)(dotenv@16.5.0)(openai@7.68.0(@aws-sdk/credential-provider-node@3.972.100)(@smithy/signature-v4@5.7.5)(undici@7.30.3)(ws@8.23.1)(zod@3.25.67))(zod@3.25.67)
       '@ibm-cloud/watsonx-ai': 1.7.17
@@ -2583,6 +2601,7 @@ snapshots:
       '@zilliz/milvus2-sdk-node': 3.0.11
       cheerio: 1.2.0
       chromadb: 3.5.0
+      d3-dsv: 2.0.0
       jsonwebtoken: 9.0.3
       pdf-parse: 1.1.1
       playwright: 1.65.2
@@ -3046,6 +3065,8 @@ snapshots:
 
   commander@14.0.3: {}
 
+  commander@2.0.0: {}
+
   console-table-printer@2.16.1:
     dependencies:
       simple-wcswidth: 1.1.2
@@ -3059,6 +3080,12 @@ snapshots:
       nth-check: 2.0.1
 
   css-what@6.1.0: {}
+
+  d3-dsv@2.0.0:
+    dependencies:
+      commander: 2.0.0
+      iconv-lite: 0.4.0
+      rw: 1.3.3
 
   dayjs@1.11.23: {}
 
@@ -3311,10 +3338,12 @@ snapshots:
       jsonwebtoken: 9.0.3
       load-esm: 1.0.3
       mime-types: 2.1.35
-      retry-axios: 2.6.0(axios@1.20.0(debug@4.4.3))
+      retry-axios: 2.6.0(axios@1.20.0)
       tough-cookie: 6.0.2
     transitivePeerDependencies:
       - supports-color
+
+  iconv-lite@0.4.0: {}
 
   iconv-lite@0.6.3:
     dependencies:
@@ -3631,11 +3660,13 @@ snapshots:
 
   require-directory@2.1.1: {}
 
-  retry-axios@2.6.0(axios@1.20.0(debug@4.4.3)):
+  retry-axios@2.6.0(axios@1.20.0):
     dependencies:
       axios: 1.20.0(debug@4.4.3)
 
   retry@0.12.0: {}
+
+  rw@1.3.3: {}
 
   safe-buffer@5.2.1: {}
 
