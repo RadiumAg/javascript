@@ -2,8 +2,10 @@ import { run as run1 } from './Memory临时会话记忆';
 import { run as run2 } from './StrOutputParser字符串输出';
 import { run as run3 } from './JsonOutputParser';
 import { run as run4 } from './CSVLoader/index';
+import { run as run5 } from './JSONLoader/index';
 
 // run1();
 // run2();
 // run3();
-run4();
+// run4();
+run5();

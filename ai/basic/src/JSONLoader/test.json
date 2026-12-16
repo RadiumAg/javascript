@@ -1,0 +1,30 @@
+{
+  "company": "示例科技",
+  "notice": "内部资料，仅供学习",
+  "employees": [
+    {
+      "id": 1,
+      "name": "张伟",
+      "department": "技术部",
+      "position": "前端工程师",
+      "salary": 18000,
+      "skills": ["React", "TypeScript"]
+    },
+    {
+      "id": 2,
+      "name": "李娜",
+      "department": "技术部",
+      "position": "后端工程师",
+      "salary": 20000,
+      "skills": ["Node.js", "LangChain"]
+    },
+    {
+      "id": 3,
+      "name": "王强",
+      "department": "产品部",
+      "position": "产品经理",
+      "salary": 22000,
+      "skills": ["需求分析", "RAG 产品设计"]
+    }
+  ]
+}
