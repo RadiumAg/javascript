@@ -4,6 +4,7 @@ import { run as run3 } from './JsonOutputParser';
 import { run as run4 } from './CSVLoader/index';
 import { run as run5 } from './JSONLoader/index';
 import { run as run6 } from './TextLoader和文档分割器';
+import { run as run7 } from './PyPDFLoader/index';
 
 // run1();
 // run2();
@@ -11,3 +12,4 @@ import { run as run6 } from './TextLoader和文档分割器';
 // run4();
 // run5();
 run6();
+// run7();
