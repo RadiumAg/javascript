@@ -1,0 +1,1 @@
+console.log('hm-agent 环境就绪');
