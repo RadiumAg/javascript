@@ -12,5 +12,10 @@ export async function run() {
 
   // splitPages: false，整份 PDF 合成一个 Document，页之间用 \n\n 连接
   const whole = await new PDFLoader(pdfPath, { splitPages: false }).load();
-  console.log('合并后文档数', whole.length, '总字符', whole[0]?.pageContent.length);
+  console.log(
+    '合并后文档数',
+    whole.length,
+    '总字符',
+    whole[0]?.pageContent.length,
+  );
 }

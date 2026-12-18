@@ -1,4 +1,4 @@
-import { JSONLoader, JSONLinesLoader } from 'langchain/document_loaders/fs/json';
+import { JSONLoader, JSONLinesLoader } from '@langchain/classic/document_loaders/fs/json';
 import path from 'node:path';
 
 export async function run() {

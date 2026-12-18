@@ -9,9 +9,9 @@
   "dependencies": {
     "@langchain/classic": "^1.0.63",
     "@langchain/community": "^0.3.47",
-    "@langchain/core": "^0.3.61",
+    "@langchain/core": "^1.5.6",
     "@langchain/ollama": "^0.2.3",
-    "@langchain/openai": "^0.5.15",
+    "@langchain/openai": "^1.8.6",
     "@langchain/qdrant": "^0.1.2",
     "@langchain/textsplitters": "^0.1.0",
     "@qdrant/js-client-rest": "^1.14.1",
@@ -21,7 +21,7 @@
     "chromadb": "^3.5.0",
     "d3-dsv": "^2.0.0",
     "dotenv": "^16.5.0",
-    "langchain": "^0.3.29",
+    "langchain": "^1.6.12",
     "pdf-parse": "^1.1.1",
     "peggy": "^5.1.1",
     "zod": "^3.25.67"
