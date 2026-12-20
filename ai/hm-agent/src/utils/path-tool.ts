@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 export function getProjectRoot() {
-  return path.join(import.meta.dirname, '../');
+  return path.join(import.meta.dirname, '../../');
 }
 
 export function getAbsPath(relativePath: string) {

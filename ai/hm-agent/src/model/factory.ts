@@ -1,5 +1,3 @@
 export class BaseModelFactory {
-  generator() {
-    
-  }
+  generator() {}
 }
