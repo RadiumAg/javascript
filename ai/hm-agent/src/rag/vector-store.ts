@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { Chroma } from '@langchain/community/vectorstores/chroma';
+import { Document } from '@langchain/core/documents';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 import { embeddingsModel } from '../utils/util';
 import {
@@ -39,7 +40,6 @@ class VectorStoreService {
 
   async loadDocument(dirPath: string) {
     const files = listDirWithAllowedType(dirPath, ['.pdf', '.txt', '.md']);
-    const md5Store = getAbsPath(process.env.MD5_HEX_STORE ?? 'md5.txt');
     const result = { success: 0, skipped: 0, failed: 0 };
 
     for (const filePath of files) {
@@ -56,10 +56,9 @@ class VectorStoreService {
           continue;
         }
 
-        const ext = path.extname(filePath).toLowerCase();
-        const loader =
-          ext === '.pdf' ? pdfLoader(filePath) : textLoader(filePath);
-        const chunks = await this.spliter.splitDocuments(await loader.load());
+        const chunks = await this.spliter.splitDocuments(
+          await getFileDocuments(filePath),
+        );
         if (chunks.length === 0) {
           logger.warn(`[文档入库]${fileName}没有可入库的内容`);
           result.skipped++;
@@ -67,7 +66,7 @@ class VectorStoreService {
         }
 
         await this.vectorStore.addDocuments(chunks);
-        fs.appendFileSync(md5Store, md5 + '\n');
+        saveMd5Hex(md5);
         logger.info(`[文档入库]${fileName}入库${chunks.length}个分块`);
         result.success++;
       } catch (err) {
@@ -91,6 +90,36 @@ function checkMd5(md5: string) {
     .readFileSync(md5Store, 'utf8')
     .split('\n')
     .some((line) => line.trim() === md5);
+}
+
+function saveMd5Hex(md5ForCheck: string) {
+  const md5Store = getAbsPath(process.env.MD5_HEX_STORE ?? 'md5.txt');
+  fs.appendFileSync(md5Store, md5ForCheck + '\n', 'utf8');
+}
+
+async function getFileDocuments(readPath: string) {
+  const ext = path.extname(readPath).toLowerCase();
+  if (ext === '.txt' || ext === '.md') {
+    return textLoader(readPath).load();
+  }
+  if (ext === '.pdf') {
+    const docs = await pdfLoader(readPath).load();
+    // PDFLoader 的 pdf / loc 是嵌套对象，Chroma 的 metadata 只收标量，拍平保留页码
+    return docs.map((doc) => {
+      const { pdf, loc, ...rest } = doc.metadata;
+      return new Document({
+        pageContent: doc.pageContent,
+        metadata: {
+          ...rest,
+          pageNumber: loc?.pageNumber,
+          totalPages: pdf?.totalPages,
+        },
+      });
+    });
+  }
+
+  logger.error(`[文档加载]${readPath}不是支持的文件类型`);
+  return [];
 }
 
 export const vectorStoreService = new VectorStoreService();
