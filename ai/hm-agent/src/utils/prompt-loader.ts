@@ -1,4 +1,4 @@
-import { logger } from './logger-handler';
+import { logger } from '../utils/logger-handler';
 
 export function loadSystemPrompts() {
   const prompt = process.env.SYSTEM_PROMPT;
