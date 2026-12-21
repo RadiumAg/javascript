@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { PDFLoader } from '@langchain/community/document_loaders/fs/pdf';
-import { TextLoader } from 'langchain/document_loaders/fs/text';
+import { TextLoader } from '@langchain/classic/document_loaders/fs/text';
 import { logger } from './logger-handler';
 
 export function getFileMd5Hex(filePath: string) {
@@ -69,6 +69,7 @@ export function pdfLoader(
       // @ts-expect-error pdf-parse 深层路径无类型声明
       const mod = await import('pdf-parse/lib/pdf.js/v1.10.100/build/pdf.js');
       return {
+        isV2: false,
         version: mod.version,
         getDocument: (src: any) => mod.getDocument({ ...src, password }),
       };
