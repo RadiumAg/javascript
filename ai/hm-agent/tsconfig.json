@@ -5,8 +5,11 @@
     "esModuleInterop": true,
     "moduleResolution": "bundler",
     "strict": true,
+    "declaration":true,
+    "emitDeclarationOnly":true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
+    "experimentalDecorators": true,
     "baseUrl": "."
   },
   "include": ["./src"]

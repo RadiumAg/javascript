@@ -16,7 +16,7 @@ import { logger } from '../utils/logger-handler';
 const CHROMA_URL = 'http://localhost:8000';
 const RETRIEVER_K = 5;
 
-class VectorStoreService {
+export class VectorStoreService {
   vectorStore: Chroma;
   spliter: RecursiveCharacterTextSplitter;
 

@@ -38,5 +38,20 @@ class RagSummarizeService {
     return this.retirever.invoke(query);
   }
 
-  ragSummarize() {}
+  async ragSummarize(query: string) {
+    const contextDocs = await this.retireverDocs(query);
+    let context = '';
+    let counter = 0;
+    for (const doc of contextDocs) {
+      counter += 1;
+      context += `【参考资料${counter}：参考资料：${doc.pageContent} | 参考元数据：${doc.metadata}\n`;
+    }
+
+    return this.chain.invoke({
+      question: query,
+      context: context,
+    });
+  }
 }
+
+export const ragSummarizeService = new RagSummarizeService();
