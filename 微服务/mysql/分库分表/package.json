@@ -1,0 +1,14 @@
+{
+  "name": "sharding-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "up": "docker compose up -d",
+    "down": "docker compose down",
+    "insert": "node insert.js",
+    "query": "node query.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}

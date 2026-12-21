@@ -1,0 +1,37 @@
+name: sharding-demo
+services:
+  shard-0:
+    image: mysql:8
+    container_name: mysql-shard-0
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: Dev@2026mysql
+    volumes:
+      - shard0-data:/var/lib/mysql
+      - ./init/shard0.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-uroot", "-pDev@2026mysql"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  shard-1:
+    image: mysql:8
+    container_name: mysql-shard-1
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: Dev@2026mysql
+    volumes:
+      - shard1-data:/var/lib/mysql
+      - ./init/shard1.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-uroot", "-pDev@2026mysql"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  shard0-data:
+  shard1-data:
