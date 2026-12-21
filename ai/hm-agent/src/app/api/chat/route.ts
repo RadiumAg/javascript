@@ -1,8 +1,7 @@
-import '@/lib/load-env';
 import { NextResponse } from 'next/server';
-import { ReactAgent } from '@agent/agent/react-agent';
-import { getAbsPath } from '@agent/utils/path-tool';
-import { vectorStoreService } from '@agent/rag/vector-store';
+import { ReactAgent } from '@/agent/react-agent';
+import { getAbsPath } from '@/utils/path-tool';
+import { vectorStoreService } from '@/rag/vector-store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
