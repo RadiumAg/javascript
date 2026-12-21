@@ -61,5 +61,11 @@ await vectorStoreService.loadDocument(getAbsPath('data'));
 const reactAgent = new ReactAgent();
 const gen = reactAgent.executeStream('扫地机器人在为所在地区的气温下如何保养');
 
-console.log(await gen.next());
-console.log(await gen.next());
+while (true) {
+  let genObj = await gen.next();
+  console.log(genObj.value);
+
+  if (genObj.done) {
+    break;
+  }
+}
