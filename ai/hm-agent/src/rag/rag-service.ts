@@ -48,7 +48,7 @@ class RagSummarizeService {
     }
 
     return this.chain.invoke({
-      question: query,
+      input: query,
       context: context,
     });
   }

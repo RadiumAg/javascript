@@ -129,3 +129,15 @@ export const fetchExtranalData = tool(
     }),
   },
 );
+
+export const fillContextForReport = tool(
+  async () => {
+    return 'fill_context_for_report已调用';
+  },
+  {
+    name: 'fill_context_for_report',
+    description:
+      '无入参，无返回值，调用后触发中间件自动为报告生成的场景动态注入上下文信息，为后续提示词切换提供上下文信息。仅当明确识别出用户核心意图为生成/查询个人使用报告时调用。',
+    schema: z.object({}),
+  },
+);
