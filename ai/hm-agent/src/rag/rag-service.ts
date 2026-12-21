@@ -13,7 +13,6 @@ class RagSummarizeService {
   private retirever: ReturnType<(typeof vectorStoreService)['getRetriever']>;
   private promptText: string;
   private promptTemplate: PromptTemplate;
-  private model = chatModel;
 
   chain: RunnableSequence<any, any>;
 

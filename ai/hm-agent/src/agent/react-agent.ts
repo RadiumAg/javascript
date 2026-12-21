@@ -1,6 +1,8 @@
 import { createAgent } from 'langchain';
 import { chatModel } from '../utils/util';
+import { getAbsPath } from '../utils/path-tool';
 import { loadSystemPrompts } from '../utils/prompt-loader';
+import { vectorStoreService } from '../rag/vector-store';
 import {
   fetchExtranalData,
   fillContextForReport,
@@ -53,6 +55,11 @@ export class ReactAgent {
   }
 }
 
-const reactAgent = new ReactAgent();
+// 启动前把 data/ 里新增的文档同步进向量库，已入库的按 MD5 跳过
+await vectorStoreService.loadDocument(getAbsPath('data'));
 
-reactAgent.executeStream('日常保养信息');
+const reactAgent = new ReactAgent();
+const gen = reactAgent.executeStream('扫地机器人在为所在地区的气温下如何保养');
+
+console.log(await gen.next());
+console.log(await gen.next());

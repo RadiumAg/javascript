@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "esno -r dotenv/config ./src/main.ts"
+    "start": "esno -r dotenv/config ./src/agent/react-agent.ts"
   },
   "dependencies": {
     "@langchain/classic": "^1.0.67",
