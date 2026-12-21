@@ -1,7 +1,10 @@
 import { createMiddleware } from 'langchain';
 import { z } from 'zod';
-import { logger } from '../utils/logger-handler';
-import { loadReportPromts, loadSystemPrompts } from '../utils/prompt-loader';
+import { logger } from '../../utils/logger-handler';
+import {
+  loadReportPromts,
+  loadSystemPrompts,
+} from '../../utils/prompt-loader';
 
 const contextSchema = z.object({
   report: z.boolean(),
