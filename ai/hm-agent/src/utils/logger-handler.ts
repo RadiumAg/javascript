@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import util from 'util';
+import { getProjectRoot } from './path-tool';
 
 // 简单日志工具：分级 + 时间戳 + 控制台彩色输出 + 写入文件
 // 用法：import { logger } from './logger-handler';
@@ -29,7 +30,7 @@ let minLevel: Level =
     ? (process.env.LOG_LEVEL as Level)
     : 'debug';
 
-const logFile = path.join(import.meta.dirname, '../logs/app.log');
+const logFile = path.join(getProjectRoot(), 'src/logs/app.log');
 
 function log(level: Level, args: unknown[]) {
   if (levelPriority[level] < levelPriority[minLevel]) return;

@@ -58,7 +58,10 @@ export class ReactAgent {
 }
 
 // 直接运行本文件时走命令行演示；被 server 等模块 import 时跳过
-if (path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  typeof import.meta.url === 'string' &&
+  path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)
+) {
   // 启动前把 data/ 里新增的文档同步进向量库，已入库的按 MD5 跳过
   await vectorStoreService.loadDocument(getAbsPath('data'));
 

@@ -25,6 +25,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@agent/*": [
+        "../hm-agent/src/*"
       ]
     },
     "plugins": [
